@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { HANDLE, PROFILE, SOCIALS } from "../data";
+import { HANDLE, SOCIALS } from "../data";
 import { XIcon } from "./Icons";
 
 export default function InstallPwaBanner() {
@@ -66,7 +66,7 @@ export default function InstallPwaBanner() {
             <span className="text-[9px] font-bold text-mint bg-mint/15 px-1.5 py-0.2 rounded">LIVE</span>
           </div>
           <p className="font-mono text-[11px] text-fog truncate">
-            <span className="text-cream font-bold">{PROFILE.followers}</span> Followers • {HANDLE}
+            Official creator hub • {HANDLE}
           </p>
         </div>
 
