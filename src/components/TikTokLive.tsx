@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { HANDLE, SOCIALS } from "../data";
+import { HANDLE, PROFILE, SOCIALS } from "../data";
 import { toast } from "../hooks";
 import { ArrowUpRight, CheckIcon, CopyIcon, TikTokIcon } from "./Icons";
 
@@ -70,6 +70,19 @@ export default function TikTokLive() {
               <p className="mt-1 text-xs leading-relaxed text-fog">TikTok controls the embedded feed and its displayed information.</p>
             </div>
 
+            <div className="mt-5 grid grid-cols-3 gap-2 text-center">
+              {[
+                { n: PROFILE.followers, l: "Followers" },
+                { n: PROFILE.likes, l: "Likes" },
+                { n: PROFILE.videos, l: "Videos" },
+              ].map((s) => (
+                <div key={s.l} className="rounded-xl border border-edge bg-ink/60 px-2 py-2.5">
+                  <div className="font-display text-base font-extrabold text-cream">{s.n}</div>
+                  <div className="text-[9.5px] font-bold uppercase tracking-widest text-fog">{s.l}</div>
+                </div>
+              ))}
+            </div>
+
             <a
               href={SOCIALS.tiktok}
               target="_blank"
@@ -103,8 +116,22 @@ export default function TikTokLive() {
                 data-embed-type="creator"
                 style={{ maxWidth: "780px", minWidth: "288px", width: "100%", margin: "0 auto" }}
               >
-                <section>
-                  <a target="_blank" rel="noreferrer" href={SOCIALS.tiktok}>{HANDLE}</a>
+                <section className="flex flex-col items-center justify-center gap-3 py-16 text-center">
+                  <img
+                    src="/images/abubakar-hero.jpg"
+                    alt="Mahar Abubakar"
+                    className="h-20 w-20 rounded-full border-2 border-tik object-cover shadow-lg"
+                  />
+                  <p className="font-display text-lg font-bold text-cream">{PROFILE.nickname}</p>
+                  <p className="text-xs text-fog">{PROFILE.signature} · {PROFILE.followers} Followers · {PROFILE.likes} Likes</p>
+                  <a
+                    target="_blank"
+                    rel="noreferrer"
+                    href={SOCIALS.tiktok}
+                    className="mt-2 inline-flex items-center gap-2 rounded-xl bg-tik px-5 py-2.5 font-display text-xs font-bold text-white shadow-md hover:-translate-y-0.5 transition-transform"
+                  >
+                    <TikTokIcon className="h-4 w-4" /> Watch {HANDLE} on TikTok
+                  </a>
                 </section>
               </blockquote>
             </div>
