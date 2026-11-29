@@ -1,7 +1,5 @@
 import { HANDLE, SOCIALS, SQUAD } from "../data";
 import {
-  FlameIcon,
-  HeartIcon,
   PlayIcon,
   TikTokIcon,
   UsersIcon,
@@ -110,15 +108,6 @@ export default function Hero() {
               <UsersIcon className="h-4 w-4" />
               Meet the Mahar Squad
             </a>
-            <a
-              href={SOCIALS.tiktok}
-              target="_blank"
-              rel="noreferrer"
-              aria-label="TikTok profile"
-              className="grid h-[54px] w-[54px] place-items-center rounded-2xl border border-edge bg-panel text-cream transition-all hover:-translate-y-1 hover:border-ice/50 hover:text-ice"
-            >
-              <TikTokIcon />
-            </a>
           </div>
 
           <div
@@ -156,22 +145,8 @@ export default function Hero() {
             <div className="relative rounded-[2.8rem] bg-gradient-to-b from-[#2a2a44] via-[#151525] to-[#0a0a14] p-[3px] shadow-[0_25px_60px_-15px_rgba(0,0,0,0.8),0_0_40px_rgba(37,244,238,0.25)]">
               {/* Phone Outer Edge Ring */}
               <div className="relative overflow-hidden rounded-[2.6rem] bg-ink border border-white/10">
-                {/* Dynamic Island / Speaker notch */}
-                <div className="absolute top-3 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2 rounded-full bg-black/80 px-3 py-1 backdrop-blur-md border border-white/10 shadow-lg">
-                  <div className="h-2.5 w-2.5 rounded-full bg-emerald-400 animate-pulse" />
-                  <span className="text-[10px] font-mono tracking-widest text-white/90 uppercase font-bold">OFFICIAL PROFILE</span>
-                  <div className="h-2 w-2 rounded-full bg-tik" />
-                </div>
-
-                {/* Floating Top Badge */}
-                <div className="absolute top-12 left-4 z-20 flex items-center gap-1.5 rounded-full bg-black/60 backdrop-blur-md border border-tik/40 px-2.5 py-1 text-[11px] font-bold text-white shadow-lg">
-                  <span className="text-tik">👑</span>
-                  <span>Mahar Abubakar</span>
-                </div>
-
-                {/* TikTok Badge Right */}
-                <div className="absolute top-12 right-4 z-20 flex items-center gap-1 rounded-full bg-tik/90 backdrop-blur-md px-2.5 py-1 text-[11px] font-extrabold text-white shadow-[0_0_15px_rgba(254,44,85,0.6)]">
-                  <span>TikTok</span>
+                <div className="absolute left-1/2 top-4 z-30 -translate-x-1/2 rounded-full border border-white/15 bg-black/65 px-4 py-1.5 font-mono text-[10px] font-bold tracking-widest text-white/90 backdrop-blur-md">
+                  MAHAR ABUBAKAR
                 </div>
 
                 {/* Main Portrait Visual */}
@@ -185,30 +160,6 @@ export default function Hero() {
                   {/* Subtle Gradient Overlays for readability and premium feel */}
                   <div className="pointer-events-none absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-ink via-ink/60 to-transparent" />
                   <div className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-ink/70 via-ink/20 to-transparent" />
-
-                  {/* Floating Action Bar (TikTok Style) on right */}
-                  <div className="absolute right-3 bottom-20 z-20 flex flex-col items-center gap-3.5">
-                    <div className="flex flex-col items-center">
-                      <div className="grid h-10 w-10 place-items-center rounded-full bg-black/50 backdrop-blur-md border border-white/20 text-white shadow-lg transition-transform hover:scale-110 active:scale-95">
-                        <HeartIcon className="h-5 w-5 text-tik fill-tik" />
-                      </div>
-                      <span className="mt-1 text-[10px] font-bold text-white drop-shadow">Like</span>
-                    </div>
-
-                    <div className="flex flex-col items-center">
-                      <div className="grid h-10 w-10 place-items-center rounded-full bg-black/50 backdrop-blur-md border border-white/20 text-white shadow-lg transition-transform hover:scale-110 active:scale-95">
-                        <FlameIcon className="h-5 w-5 text-volt" />
-                      </div>
-                      <span className="mt-1 text-[10px] font-bold text-white drop-shadow">Videos</span>
-                    </div>
-
-                    <div className="flex flex-col items-center">
-                      <div className="grid h-10 w-10 place-items-center rounded-full bg-black/50 backdrop-blur-md border border-white/20 text-white shadow-lg transition-transform hover:scale-110 active:scale-95">
-                        <TikTokIcon className="h-5 w-5 text-ice" />
-                      </div>
-                      <span className="mt-1 text-[10px] font-bold text-white drop-shadow">Share</span>
-                    </div>
-                  </div>
 
                   {/* Bottom User Info on Phone */}
                   <div className="absolute inset-x-4 bottom-5 z-20 pr-14 text-left">
