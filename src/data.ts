@@ -5,8 +5,7 @@ export const SOCIALS = {
   tiktok: "https://www.tiktok.com/@funnyvelog607",
 };
 
-/* ——— THE COMPLETE SQUAD (roles assigned) ———
-   Photos: drop files into src/assets/squad/{slug}.jpg — they appear automatically. */
+/* Mahar Squad members and their roles. Portraits are served from the image CDN. */
 export type Member = {
   slug: string;
   name: string;
