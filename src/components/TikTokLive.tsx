@@ -117,18 +117,9 @@ export default function TikTokLive() {
                     <p className="text-sm font-mono text-ice mt-0.5">{HANDLE}</p>
                     <p className="text-xs text-fog mt-1">funny 🤣😆 videos · Punjab, Pakistan</p>
                   </div>
-                  <div className="grid grid-cols-3 gap-3 w-full max-w-xs mt-1">
-                    {[
-                      { n: PROFILE.followers, l: "Followers" },
-                      { n: PROFILE.likes, l: "Likes" },
-                      { n: PROFILE.videos, l: "Videos" },
-                    ].map((s) => (
-                      <div key={s.l} className="rounded-xl border border-edge bg-ink/60 px-2 py-2.5 text-center">
-                        <div className="font-display text-lg font-extrabold text-cream">{s.n}</div>
-                        <div className="text-[9px] font-bold uppercase tracking-widest text-fog">{s.l}</div>
-                      </div>
-                    ))}
-                  </div>
+                  <p className="max-w-xs text-xs leading-relaxed text-fog">
+                    TikTok profile aur latest public videos ko official source par dekhein.
+                  </p>
                   <a
                     target="_blank"
                     rel="noreferrer"
