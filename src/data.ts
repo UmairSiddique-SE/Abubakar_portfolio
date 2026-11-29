@@ -1,28 +1,16 @@
 export const HANDLE = "@funnyvelog607";
 export const EMAIL = "collab@maharabubakar.pk";
 
-/* Real, fetched from tiktok.com/@funnyvelog607 */
+/* Public profile identity only. Audience metrics are intentionally not hardcoded. */
 export const PROFILE = {
   nickname: "funny videos 🤣",
   signature: "funny 🤣😆 videos",
-  followers: 25,
-  following: 6,
-  likes: 453,
-  videos: 13,
-  goal: 1000,
   url: "https://www.tiktok.com/@funnyvelog607",
 };
 
 export const SOCIALS = {
   tiktok: PROFILE.url,
 };
-
-export const STATS = [
-  { label: "Followers", value: PROFILE.followers, suffix: "", icon: "users" as const, accent: "text-ice" },
-  { label: "Total Likes", value: PROFILE.likes, suffix: "", icon: "heart" as const, accent: "text-tik" },
-  { label: "Videos", value: PROFILE.videos, suffix: "", icon: "clapper" as const, accent: "text-volt" },
-  { label: "Goal", value: PROFILE.goal, suffix: "", icon: "flame" as const, accent: "text-mint", goal: true },
-];
 
 /* ——— THE COMPLETE SQUAD (roles assigned) ———
    Photos: drop files into src/assets/squad/{slug}.jpg — they appear automatically. */
