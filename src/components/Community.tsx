@@ -307,9 +307,9 @@ export function Collab() {
 
               <div data-reveal className="mt-10 grid max-w-md grid-cols-3 gap-3">
                 {[
-                  { n: `${PROFILE.videos}`, l: "Videos live" },
-                  { n: `${PROFILE.likes}`, l: "Total likes" },
-                  { n: "100%", l: "Original content" },
+                  { n: "TikTok", l: "Official profile" },
+                  { n: "Mahar", l: "Creator identity" },
+                  { n: "Squad", l: "Behind the scenes" },
                 ].map((s) => (
                   <div key={s.l} className="rounded-xl border border-edge bg-ink/50 p-3.5 text-center">
                     <div className="font-display text-lg font-extrabold text-cream">{s.n}</div>
