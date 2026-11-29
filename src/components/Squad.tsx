@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { SQUAD, type Member } from "../data";
 import { useScrollLock } from "../hooks";
-import { quest } from "./FanQuests";
 import {
   ArrowUpRight, CameraIcon, CheckIcon, ChevronLeft, ChevronRight, ClapperIcon, CrownIcon,
   FlameIcon, LaughIcon, SparkIcon, TikTokIcon, UsersIcon, XIcon,
@@ -199,7 +198,6 @@ export default function Squad() {
 
   const openMember = (m: Member) => {
     setOpenIdx(SQUAD.indexOf(m));
-    quest("squad");
   };
   const step = (d: 1 | -1) => setOpenIdx((i) => (i === null ? i : (i + d + SQUAD.length) % SQUAD.length));
 
