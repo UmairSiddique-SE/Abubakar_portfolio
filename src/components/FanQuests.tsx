@@ -7,11 +7,10 @@ type QState = {
   card: boolean;
   comment: boolean;
   squad: boolean;
-  follow: boolean;
   themes: string[];
 };
 
-const DEF: QState = { vibes: 0, card: false, comment: false, squad: false, follow: false, themes: [] };
+const DEF: QState = { vibes: 0, card: false, comment: false, squad: false, themes: [] };
 const LEVELS = ["Naya Dost", "Naya Dost", "Pakka Fan", "Pakka Fan", "Day-One OG", "Day-One OG", "Squad Family 👑"];
 const R = 11;
 const C = 2 * Math.PI * R;
@@ -35,7 +34,6 @@ export default function FanQuests() {
         if (key === "card") return s.card ? s : { ...s, card: true };
         if (key === "comment") return s.comment ? s : { ...s, comment: true };
         if (key === "squad") return s.squad ? s : { ...s, squad: true };
-        if (key === "follow") return s.follow ? s : { ...s, follow: true };
         if (key.startsWith("theme-")) {
           const t = key.slice(6);
           return s.themes.includes(t) ? s : { ...s, themes: [...s.themes, t] };
@@ -123,7 +121,7 @@ export default function FanQuests() {
           <div className="h-2 flex-1 overflow-hidden rounded-full bg-ink/70">
             <div className="h-full rounded-full grad-brand transition-[width] duration-700" style={{ width: `${frac * 100}%` }} />
           </div>
-          <span className="font-mono text-[11px] font-bold text-fog">{done}/6</span>
+          <span className="font-mono text-[11px] font-bold text-fog">{done}/5</span>
         </div>
 
         <ul className="mt-4 space-y-1.5">
@@ -184,7 +182,7 @@ export default function FanQuests() {
               strokeDasharray={`${frac * C} ${C}`} className="transition-all duration-700"
             />
           </svg>
-          <CrownIcon className={`h-4 w-4 ${done === 6 ? "text-volt" : "text-fog"}`} />
+          <CrownIcon className={`h-4 w-4 ${done === 5 ? "text-volt" : "text-fog"}`} />
         </span>
         <span className="text-left">
           <span className="block text-[9px] font-bold uppercase tracking-[0.2em] text-fog">Fan Level</span>
