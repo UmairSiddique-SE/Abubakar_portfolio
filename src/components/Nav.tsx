@@ -6,11 +6,8 @@ import { MailIcon, MenuIcon, MoonIcon, SunIcon, TikTokIcon, XIcon } from "./Icon
 const LINKS = [
   { id: "home", label: "Home" },
   { id: "live", label: "Live" },
-  { id: "vibes", label: "Vibes" },
   { id: "about", label: "Story" },
   { id: "squad", label: "Squad" },
-  { id: "fans", label: "Fans" },
-  { id: "club", label: "Club" },
   { id: "collab", label: "Collab" },
 ];
 
