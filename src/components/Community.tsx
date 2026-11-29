@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { EMAIL, FAQS, PROFILE, SEED_COMMENTS, SOCIALS, type FanComment } from "../data";
+import { EMAIL, FAQS, SEED_COMMENTS, SOCIALS, type FanComment } from "../data";
 import { loadJSON, saveJSON, toast } from "../hooks";
 import {
   CheckIcon,
