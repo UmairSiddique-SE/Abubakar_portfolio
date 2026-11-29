@@ -1,7 +1,10 @@
 import { HANDLE, SOCIALS, SQUAD } from "../data";
 import {
+  FlameIcon,
+  HeartIcon,
   PlayIcon,
   TikTokIcon,
+  UsersIcon,
 } from "./Icons";
 
 const TICKER = [
@@ -211,9 +214,6 @@ export default function Hero() {
                   <div className="absolute inset-x-4 bottom-5 z-20 pr-14 text-left">
                     <div className="flex items-center gap-2">
                       <span className="font-display text-sm font-extrabold text-white drop-shadow-md">@funnyvelog607</span>
-                      <span className="rounded-full bg-ice/20 p-0.5 text-ice">
-                        <svg className="h-3 w-3 fill-current" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" /></svg>
-                      </span>
                     </div>
                     <p className="mt-1 line-clamp-2 text-xs font-medium text-white/90 drop-shadow">
                       Mahar Abubakar 👑 TikTok Creator & Entertainer · Punjab, Pakistan
