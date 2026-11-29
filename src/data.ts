@@ -132,18 +132,6 @@ export const CATEGORIES = [
   },
 ];
 
-/* Channel breakdown — totals match the live profile (13 videos · 453 likes);
-   category split is the team's own estimate. */
-export const PULSE = {
-  categories: [
-    { key: "Comedy", videos: 5, likes: 187, color: "var(--color-volt)", text: "text-volt", bg: "bg-volt" },
-    { key: "Trends", videos: 4, likes: 142, color: "var(--color-tik)", text: "text-tik", bg: "bg-tik" },
-    { key: "Vlogs", videos: 2, likes: 64, color: "var(--color-ice)", text: "text-ice", bg: "bg-ice" },
-    { key: "Squad", videos: 2, likes: 60, color: "var(--color-grape)", text: "text-grape", bg: "bg-grape" },
-  ],
-  weeks: [0, 1, 1, 2, 2, 2, 3, 2],
-};
-
 export const FAQS = [
   {
     q: "Collab ka rate kya hai?",
