@@ -1,5 +1,6 @@
 export const HANDLE = "@funnyvelog607";
-export const EMAIL = "collab@maharabubakar.pk";
+export const WHATSAPP_DISPLAY = "+92 324 1082964";
+export const WHATSAPP_URL = "https://wa.me/923241082964";
 
 export const SOCIALS = {
   tiktok: "https://www.tiktok.com/@funnyvelog607",

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { EMAIL, SOCIALS } from "../data";
+import { SOCIALS, WHATSAPP_DISPLAY, WHATSAPP_URL } from "../data";
 import { toast } from "../hooks";
 import {
   CheckIcon,
@@ -31,24 +31,23 @@ export function Collab() {
     if (form.message.trim().length < 10) return setError("Proposal thora detail mein likhein (kam az kam 10 letters).");
     setError("");
     setSending(true);
-    const subject = encodeURIComponent(`Mahar Abubakar — ${form.type}`);
-    const body = encodeURIComponent(
-      `Name: ${form.name}\nEmail: ${form.email}\nBrand: ${form.brand || "N/A"}\nType: ${form.type}\n\nProposal:\n${form.message}`
+    const text = encodeURIComponent(
+      `*Mahar Abubakar — ${form.type}*\nName: ${form.name}\nContact: ${form.email}\nBrand: ${form.brand || "N/A"}\n\nProposal:\n${form.message}`
     );
-    window.location.href = `mailto:${EMAIL}?subject=${subject}&body=${body}`;
+    window.open(`${WHATSAPP_URL}?text=${text}`, "_blank", "noopener,noreferrer");
     window.setTimeout(() => {
       setSending(false);
       setDone(true);
-      toast("Proposal details email app mein ready hain 📩");
+      toast("WhatsApp par proposal ready hai 📲");
     }, 400);
   };
 
-  const copyEmail = async () => {
+  const copyWhatsApp = async () => {
     try {
-      await navigator.clipboard.writeText(EMAIL);
-      toast("Email copied 📋");
+      await navigator.clipboard.writeText(WHATSAPP_DISPLAY);
+      toast("WhatsApp number copied 📋");
     } catch {
-      toast(EMAIL);
+      toast(WHATSAPP_DISPLAY);
     }
   };
 
@@ -74,12 +73,12 @@ export function Collab() {
 
               <div data-reveal className="mt-8 space-y-4">
                 <button
-                  onClick={copyEmail}
+                  onClick={copyWhatsApp}
                   className="group flex w-full max-w-md items-center justify-between gap-3 rounded-2xl border border-edge bg-ink/60 px-5 py-4 text-left transition-colors hover:border-ice/50"
                 >
                   <span>
-                    <span className="block text-[10px] font-bold uppercase tracking-widest text-fog">Business email</span>
-                    <span className="font-mono text-sm text-cream">{EMAIL}</span>
+                    <span className="block text-[10px] font-bold uppercase tracking-widest text-fog">Business WhatsApp</span>
+                    <span className="font-mono text-sm text-cream">{WHATSAPP_DISPLAY}</span>
                   </span>
                   <CopyIcon className="h-4 w-4 text-fog transition-colors group-hover:text-ice" />
                 </button>
@@ -87,7 +86,7 @@ export function Collab() {
                   {[
                     { href: SOCIALS.tiktok, icon: TikTokIcon, label: "TikTok", hover: "hover:text-ice hover:border-ice/50" },
                     { href: "#live", icon: PlayIcon, label: "Live feed", hover: "hover:text-tik hover:border-tik/50" },
-                    { href: `mailto:${EMAIL}`, icon: MailIcon, label: "Email", hover: "hover:text-mint hover:border-mint/50" },
+                    { href: WHATSAPP_URL, icon: MailIcon, label: "WhatsApp", hover: "hover:text-mint hover:border-mint/50" },
                   ].map((s) => (
                     <a
                       key={s.label}
@@ -116,7 +115,7 @@ export function Collab() {
                   </span>
                   <h3 className="mt-6 font-display text-2xl font-extrabold text-cream">Ho gaya! 🎉</h3>
                   <p className="mt-3 max-w-xs text-fog">
-                    Aapki email app mein proposal draft open ho gaya hai. Send kar dein — reply isi email address par milega.
+                    WhatsApp par proposal message open ho gaya hai. Send kar dein — jaldi reply milega.
                   </p>
                   <button
                     onClick={() => {
@@ -175,7 +174,7 @@ export function Collab() {
                     )}
                   </button>
                   <p className="text-center text-[11px] text-fog/70">
-                    Ya seedha email karo — <a className="text-ice hover:underline" href={`mailto:${EMAIL}`}>{EMAIL}</a>
+                    Ya seedha WhatsApp karo — <a className="text-ice hover:underline" href={WHATSAPP_URL} target="_blank" rel="noreferrer">{WHATSAPP_DISPLAY}</a>
                   </p>
                 </form>
               )}
@@ -215,7 +214,7 @@ export function Footer() {
               {[
                 { href: SOCIALS.tiktok, icon: TikTokIcon, label: "TikTok" },
                 { href: "#live", icon: PlayIcon, label: "Live feed" },
-                { href: `mailto:${EMAIL}`, icon: MailIcon, label: "Email" },
+                { href: WHATSAPP_URL, icon: MailIcon, label: "WhatsApp" },
               ].map((s) => (
                 <a
                   key={s.label}
@@ -248,7 +247,7 @@ export function Footer() {
           <div>
             <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-fog">Contact</p>
             <ul className="mt-4 space-y-2.5 text-sm text-fog">
-              <li><a href={`mailto:${EMAIL}`} className="font-mono transition-colors hover:text-ice">{EMAIL}</a></li>
+              <li><a href={WHATSAPP_URL} target="_blank" rel="noreferrer" className="font-mono transition-colors hover:text-ice">{WHATSAPP_DISPLAY}</a></li>
               <li><a href="#collab" className="transition-colors hover:text-ice">Brand collabs</a></li>
               <li className="flex items-center gap-1.5"><MapPinIcon className="h-3.5 w-3.5 text-tik" /> Punjab, Pakistan</li>
             </ul>

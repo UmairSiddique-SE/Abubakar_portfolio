@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { EMAIL, HANDLE, SOCIALS } from "../data";
+import { HANDLE, SOCIALS, WHATSAPP_URL } from "../data";
 import { useScrollLock, useTheme } from "../hooks";
 import { MenuIcon, MoonIcon, SunIcon, TikTokIcon, XIcon } from "./Icons";
 
@@ -149,7 +149,7 @@ export default function Nav() {
             ))}
           </ul>
           <div className="flex justify-end border-t border-edge/80 px-5 py-3">
-            <a href={`mailto:${EMAIL}`} className="text-xs font-semibold text-fog transition-colors hover:text-ice">Contact by email</a>
+            <a href={WHATSAPP_URL} target="_blank" rel="noreferrer" className="text-xs font-semibold text-fog transition-colors hover:text-ice">Contact on WhatsApp</a>
           </div>
         </div>
       </header>
