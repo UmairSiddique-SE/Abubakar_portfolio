@@ -1,4 +1,4 @@
-const CACHE_NAME = "abubakar-pwa-v1";
+const CACHE_NAME = "abubakar-pwa-v2";
 const PRECACHE_URLS = ["/", "/manifest.json", "/images/abubakar-hero.jpg"];
 
 self.addEventListener("install", (event) => {

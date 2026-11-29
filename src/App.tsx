@@ -2,14 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import Nav from "./components/Nav";
 import Hero from "./components/Hero";
 import TikTokLive from "./components/TikTokLive";
-import Vibes from "./components/Vibes";
 import About from "./components/About";
 import Squad from "./components/Squad";
-import FanCard from "./components/FanCard";
-import FanQuests from "./components/FanQuests";
-import { Collab, FanWall, Footer } from "./components/Community";
-import MobileBottomBar from "./components/MobileBottomBar";
-import InstallPwaBanner from "./components/InstallPwaBanner";
+import { Collab, Footer } from "./components/Community";
 import { SpeedInsights } from "@vercel/speed-insights/react";
 import { Analytics } from "@vercel/analytics/react";
 import { useRevealObserver } from "./hooks";
@@ -159,20 +154,14 @@ export default function App() {
         <main>
           <Hero />
           <TikTokLive />
-          <Vibes />
           <About />
           <Squad />
-          <FanWall />
-          <FanCard />
           <Collab />
         </main>
         <Footer />
       </div>
       <Toasts />
-      <FanQuests />
       <BackToTop />
-      <MobileBottomBar />
-      <InstallPwaBanner />
       <SpeedInsights />
       <Analytics />
     </div>

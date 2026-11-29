@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://abubakarportfolio-coral.vercel.app/sitemap.xml
+Sitemap: https://mahar-abubakar.vercel.app/sitemap.xml

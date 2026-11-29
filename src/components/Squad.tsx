@@ -1,22 +1,22 @@
 import { useEffect, useRef, useState } from "react";
 import { SQUAD, type Member } from "../data";
 import { useScrollLock } from "../hooks";
-import { quest } from "./FanQuests";
 import {
   ArrowUpRight, CameraIcon, CheckIcon, ChevronLeft, ChevronRight, ClapperIcon, CrownIcon,
   FlameIcon, LaughIcon, SparkIcon, TikTokIcon, UsersIcon, XIcon,
 } from "./Icons";
 
-/* Real photos auto-load from src/assets/squad/{slug}.jpg — no code change needed. */
-const PHOTOS = import.meta.glob("../assets/squad/*.{jpg,jpeg,png,webp}", {
-  eager: true,
-  query: "?url",
-  import: "default",
-}) as Record<string, string>;
+/* Optimized creator portraits are served through Cloudinary's image CDN. */
+const PHOTOS: Record<string, string> = {
+  abubakar: "/images/abubakar-hero.jpg",
+  abdullah: "https://res.cloudinary.com/npzvhozm/image/upload/v1795962012/mahar-abubakar/squad/abdullah.jpg",
+  ilyas: "https://res.cloudinary.com/npzvhozm/image/upload/v1795962023/mahar-abubakar/squad/ilyas.jpg",
+  mujtaba: "https://res.cloudinary.com/npzvhozm/image/upload/v1795962028/mahar-abubakar/squad/mujtaba.jpg",
+  umair: "https://res.cloudinary.com/npzvhozm/image/upload/v1795962035/mahar-abubakar/squad/umair.jpg",
+};
 
 function photoFor(slug: string): string | undefined {
-  const key = Object.keys(PHOTOS).find((k) => k.includes(`/${slug}.`));
-  return key ? PHOTOS[key] : undefined;
+  return PHOTOS[slug];
 }
 
 const ICONS = { crown: CrownIcon, laugh: LaughIcon, flame: FlameIcon, camera: CameraIcon, users: UsersIcon };
@@ -198,7 +198,6 @@ export default function Squad() {
 
   const openMember = (m: Member) => {
     setOpenIdx(SQUAD.indexOf(m));
-    quest("squad");
   };
   const step = (d: 1 | -1) => setOpenIdx((i) => (i === null ? i : (i + d + SQUAD.length) % SQUAD.length));
 

@@ -1,11 +1,6 @@
-import { HANDLE, PROFILE, SOCIALS, SQUAD, STATS, compact } from "../data";
-import { useCountUp, useInView } from "../hooks";
+import { HANDLE, SOCIALS, SQUAD } from "../data";
 import {
-  ClapperIcon,
-  FlameIcon,
-  HeartIcon,
   PlayIcon,
-  TikTokIcon,
   UsersIcon,
 } from "./Icons";
 
@@ -14,44 +9,13 @@ const TICKER = [
   { text: "TRENDS", color: "text-tik" },
   { text: "VLOGS", color: "text-volt" },
   { text: "MAHAR SQUAD", color: "text-grape" },
-  { text: "ROAD TO 1K", color: "text-mint" },
   { text: "FAMILY FRIENDLY", color: "text-ice" },
   { text: "PUNJAB TO THE WORLD", color: "text-tik" },
 ];
 
-function StatItem({ stat, active, index }: { stat: (typeof STATS)[number]; active: boolean; index: number }) {
-  const value = useCountUp(stat.value, active, 1700 + index * 200);
-  const isGoal = "goal" in stat && stat.goal;
-  const Icon =
-    stat.icon === "users" ? UsersIcon : stat.icon === "heart" ? HeartIcon : stat.icon === "clapper" ? ClapperIcon : FlameIcon;
-  return (
-    <div
-      data-reveal
-      style={{ "--d": `${index * 90}ms` } as React.CSSProperties}
-      className="group relative px-4 py-7 text-center sm:px-6 sm:py-8"
-    >
-      <Icon className={`mx-auto mb-3 h-5 w-5 ${stat.accent} opacity-80 transition-transform group-hover:scale-125`} />
-      <div className="font-display text-3xl font-extrabold tracking-tight text-cream md:text-4xl">
-        {compact(value)}
-        <span className={stat.accent}>{stat.suffix}</span>
-      </div>
-      <div className="mt-2 text-[11px] font-semibold uppercase tracking-[0.22em] text-fog">{stat.label}</div>
-      {isGoal && (
-        <div className="mx-auto mt-3 h-1.5 w-24 overflow-hidden rounded-full bg-edge/70">
-          <div
-            className="h-full rounded-full bg-gradient-to-r from-mint to-ice transition-[width] duration-[1600ms] ease-out"
-            style={{ width: active ? `${Math.max(2.5, (PROFILE.followers / PROFILE.goal) * 100)}%` : "0%" }}
-          />
-        </div>
-      )}
-    </div>
-  );
-}
-
 import { useEffect, useRef } from "react";
 
 export default function Hero() {
-  const { ref, inView } = useInView<HTMLDivElement>(0.25);
   const blobRef = useRef<HTMLDivElement | null>(null);
 
   /* scroll parallax on the atmosphere layer */
@@ -142,15 +106,6 @@ export default function Hero() {
               <UsersIcon className="h-4 w-4" />
               Meet the Mahar Squad
             </a>
-            <a
-              href={SOCIALS.tiktok}
-              target="_blank"
-              rel="noreferrer"
-              aria-label="TikTok profile"
-              className="grid h-[54px] w-[54px] place-items-center rounded-2xl border border-edge bg-panel text-cream transition-all hover:-translate-y-1 hover:border-ice/50 hover:text-ice"
-            >
-              <TikTokIcon />
-            </a>
           </div>
 
           <div
@@ -170,7 +125,7 @@ export default function Hero() {
               ))}
             </div>
             <p className="text-left text-sm text-fog">
-              <span className="font-bold text-cream">{PROFILE.followers} followers</span> — current profile snapshot
+              <span className="font-bold text-cream">Mahar Squad</span> — creator community
               <span className="block text-xs text-fog/70">Follow Mahar Abubakar on TikTok</span>
             </p>
           </div>
@@ -188,22 +143,8 @@ export default function Hero() {
             <div className="relative rounded-[2.8rem] bg-gradient-to-b from-[#2a2a44] via-[#151525] to-[#0a0a14] p-[3px] shadow-[0_25px_60px_-15px_rgba(0,0,0,0.8),0_0_40px_rgba(37,244,238,0.25)]">
               {/* Phone Outer Edge Ring */}
               <div className="relative overflow-hidden rounded-[2.6rem] bg-ink border border-white/10">
-                {/* Dynamic Island / Speaker notch */}
-                <div className="absolute top-3 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2 rounded-full bg-black/80 px-3 py-1 backdrop-blur-md border border-white/10 shadow-lg">
-                  <div className="h-2.5 w-2.5 rounded-full bg-emerald-400 animate-pulse" />
-                  <span className="text-[10px] font-mono tracking-widest text-white/90 uppercase font-bold">OFFICIAL PROFILE</span>
-                  <div className="h-2 w-2 rounded-full bg-tik" />
-                </div>
-
-                {/* Floating Top Badge */}
-                <div className="absolute top-12 left-4 z-20 flex items-center gap-1.5 rounded-full bg-black/60 backdrop-blur-md border border-tik/40 px-2.5 py-1 text-[11px] font-bold text-white shadow-lg">
-                  <span className="text-tik">👑</span>
-                  <span>Mahar Abubakar</span>
-                </div>
-
-                {/* TikTok Badge Right */}
-                <div className="absolute top-12 right-4 z-20 flex items-center gap-1 rounded-full bg-tik/90 backdrop-blur-md px-2.5 py-1 text-[11px] font-extrabold text-white shadow-[0_0_15px_rgba(254,44,85,0.6)]">
-                  <span>TikTok</span>
+                <div className="absolute left-1/2 top-4 z-30 -translate-x-1/2 rounded-full border border-white/15 bg-black/65 px-4 py-1.5 font-mono text-[10px] font-bold tracking-widest text-white/90 backdrop-blur-md">
+                  MAHAR ABUBAKAR
                 </div>
 
                 {/* Main Portrait Visual */}
@@ -218,37 +159,10 @@ export default function Hero() {
                   <div className="pointer-events-none absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-ink via-ink/60 to-transparent" />
                   <div className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-ink/70 via-ink/20 to-transparent" />
 
-                  {/* Floating Action Bar (TikTok Style) on right */}
-                  <div className="absolute right-3 bottom-20 z-20 flex flex-col items-center gap-3.5">
-                    <div className="flex flex-col items-center">
-                      <div className="grid h-10 w-10 place-items-center rounded-full bg-black/50 backdrop-blur-md border border-white/20 text-white shadow-lg transition-transform hover:scale-110 active:scale-95">
-                        <HeartIcon className="h-5 w-5 text-tik fill-tik" />
-                      </div>
-                      <span className="mt-1 text-[10px] font-bold text-white drop-shadow">{compact(PROFILE.likes)}</span>
-                    </div>
-
-                    <div className="flex flex-col items-center">
-                      <div className="grid h-10 w-10 place-items-center rounded-full bg-black/50 backdrop-blur-md border border-white/20 text-white shadow-lg transition-transform hover:scale-110 active:scale-95">
-                        <FlameIcon className="h-5 w-5 text-volt" />
-                      </div>
-                      <span className="mt-1 text-[10px] font-bold text-white drop-shadow">{compact(PROFILE.videos)} videos</span>
-                    </div>
-
-                    <div className="flex flex-col items-center">
-                      <div className="grid h-10 w-10 place-items-center rounded-full bg-black/50 backdrop-blur-md border border-white/20 text-white shadow-lg transition-transform hover:scale-110 active:scale-95">
-                        <TikTokIcon className="h-5 w-5 text-ice" />
-                      </div>
-                      <span className="mt-1 text-[10px] font-bold text-white drop-shadow">Share</span>
-                    </div>
-                  </div>
-
                   {/* Bottom User Info on Phone */}
                   <div className="absolute inset-x-4 bottom-5 z-20 pr-14 text-left">
                     <div className="flex items-center gap-2">
                       <span className="font-display text-sm font-extrabold text-white drop-shadow-md">@funnyvelog607</span>
-                      <span className="rounded-full bg-ice/20 p-0.5 text-ice">
-                        <svg className="h-3 w-3 fill-current" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" /></svg>
-                      </span>
                     </div>
                     <p className="mt-1 line-clamp-2 text-xs font-medium text-white/90 drop-shadow">
                       Mahar Abubakar 👑 TikTok Creator & Entertainer · Punjab, Pakistan
@@ -264,15 +178,6 @@ export default function Hero() {
               </div>
             </div>
           </div>
-        </div>
-      </div>
-
-      {/* ——— stats band ——— */}
-      <div ref={ref} className="relative border-y border-edge bg-coal/80">
-        <div className="mx-auto grid max-w-7xl grid-cols-2 divide-x divide-edge/60 max-lg:[&>*:nth-child(3)]:border-l-0 max-lg:[&>*:nth-child(n+3)]:border-t max-lg:[&>*:nth-child(n+3)]:border-edge/60 lg:grid-cols-4">
-          {STATS.map((s, i) => (
-            <StatItem key={s.label} stat={s} active={inView} index={i} />
-          ))}
         </div>
       </div>
 
