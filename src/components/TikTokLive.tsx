@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { HANDLE, PROFILE, SOCIALS } from "../data";
+import { HANDLE, SOCIALS } from "../data";
 import { toast } from "../hooks";
 import { ArrowUpRight, CheckIcon, CopyIcon, TikTokIcon } from "./Icons";
 
@@ -70,19 +70,6 @@ export default function TikTokLive() {
               <p className="mt-1 text-xs leading-relaxed text-fog">TikTok controls the embedded feed and its displayed information.</p>
             </div>
 
-            <div className="mt-5 grid grid-cols-3 gap-2 text-center">
-              {[
-                { n: PROFILE.followers, l: "Followers" },
-                { n: PROFILE.likes, l: "Likes" },
-                { n: PROFILE.videos, l: "Videos" },
-              ].map((s) => (
-                <div key={s.l} className="rounded-xl border border-edge bg-ink/60 px-2 py-2.5">
-                  <div className="font-display text-base font-extrabold text-cream">{s.n}</div>
-                  <div className="text-[9.5px] font-bold uppercase tracking-widest text-fog">{s.l}</div>
-                </div>
-              ))}
-            </div>
-
             <a
               href={SOCIALS.tiktok}
               target="_blank"
@@ -122,8 +109,8 @@ export default function TikTokLive() {
                     alt="Mahar Abubakar"
                     className="h-20 w-20 rounded-full border-2 border-tik object-cover shadow-lg"
                   />
-                  <p className="font-display text-lg font-bold text-cream">{PROFILE.nickname}</p>
-                  <p className="text-xs text-fog">{PROFILE.signature} · {PROFILE.followers} Followers · {PROFILE.likes} Likes</p>
+                  <p className="font-display text-lg font-bold text-cream">Mahar Abubakar</p>
+                  <p className="text-xs text-fog">Official TikTok profile</p>
                   <a
                     target="_blank"
                     rel="noreferrer"
