@@ -1,36 +1,22 @@
 import { useEffect, useState } from "react";
 import { HANDLE, SOCIALS } from "../data";
 import { toast } from "../hooks";
-<<<<<<< HEAD
-import {
-  ArrowUpRight,
-  CheckIcon,
-  CopyIcon,
-  FlameIcon,
-  HeartIcon,
-  PlayIcon,
-  TikTokIcon,
-  UsersIcon,
-} from "./Icons";
-
-export default function TikTokLive() {
-  const [copied, setCopied] = useState(false);
-=======
 import { ArrowUpRight, CheckIcon, CopyIcon, TikTokIcon } from "./Icons";
 
 export default function TikTokLive() {
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
-    const existing = document.querySelector<HTMLScriptElement>('script[data-tiktok-embed="true"]');
-    if (existing) return;
+    const existing = document.querySelector('script[src="https://www.tiktok.com/embed.js"]');
+    if (existing) existing.remove();
     const script = document.createElement("script");
     script.src = "https://www.tiktok.com/embed.js";
     script.async = true;
-    script.dataset.tiktokEmbed = "true";
     document.body.appendChild(script);
+    return () => {
+      script.remove();
+    };
   }, []);
->>>>>>> 8a015e430a391b3921bea31835ad08da8788cac0
 
   const copyHandle = async () => {
     try {
@@ -109,19 +95,6 @@ export default function TikTokLive() {
               </div>
               <span className="rounded-full border border-mint/30 bg-mint/10 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-mint">TikTok embed</span>
             </div>
-<<<<<<< HEAD
-
-            {/* Live TikTok Embed Player */}
-            <div className="relative min-h-[540px] sm:min-h-[600px] flex-1 bg-ink">
-              <iframe
-                src={`https://www.tiktok.com/embed/${HANDLE}`}
-                title="Mahar Abubakar — Live TikTok Feed"
-                className="h-[540px] sm:h-[600px] w-full border-0 bg-ink"
-                loading="lazy"
-                allow="encrypted-media; fullscreen"
-                allowFullScreen
-              />
-=======
             <div className="flex min-h-[490px] justify-center overflow-x-auto">
               <blockquote
                 className="tiktok-embed"
@@ -134,7 +107,6 @@ export default function TikTokLive() {
                   <a target="_blank" rel="noreferrer" href={SOCIALS.tiktok}>{HANDLE}</a>
                 </section>
               </blockquote>
->>>>>>> 8a015e430a391b3921bea31835ad08da8788cac0
             </div>
             <p className="px-2 pb-2 text-center text-[11px] text-fog/70">
               Agar feed load na ho, TikTok par profile directly open karein.
