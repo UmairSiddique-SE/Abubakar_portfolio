@@ -479,7 +479,6 @@ export function Footer() {
                 ["#vibes", "Feed ka Mood"],
                 ["#about", "The Story"],
                 ["#squad", "TikTok Star"],
-                ["#gallery", "Gallery"],
                 ["#fans", "Fan Wall"],
                 ["#club", "Day-One Club"],
               ].map(([href, label]) => (
