@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { EMAIL, HANDLE, PROFILE, SOCIALS } from "../data";
+import { EMAIL, HANDLE, SOCIALS } from "../data";
 import { useScrollLock, useTheme } from "../hooks";
 import { MailIcon, MenuIcon, MoonIcon, SunIcon, TikTokIcon, XIcon } from "./Icons";
 
@@ -95,10 +95,7 @@ export default function Nav() {
           </ul>
 
           <div className="flex items-center gap-2.5">
-            <span className="hidden items-center gap-2 rounded-full border border-edge bg-panel/70 px-3.5 py-1.5 text-xs font-semibold text-fog xl:flex">
-              <span className="h-2 w-2 rounded-full bg-tik animate-pulse-dot" />
-              {PROFILE.followers} day-one fans
-            </span>
+            
             <button
               onClick={toggle}
               aria-label={theme === "dark" ? "Light theme lagao" : "Dark theme lagao"}
