@@ -5,6 +5,8 @@ import {
   CheckIcon,
   CopyIcon,
   MailIcon,
+  MapPinIcon,
+  PlayIcon,
   SendIcon,
   TikTokIcon,
 } from "./Icons";
@@ -213,7 +215,6 @@ export function Footer() {
               {[
                 { href: SOCIALS.tiktok, icon: TikTokIcon, label: "TikTok" },
                 { href: "#live", icon: PlayIcon, label: "Live feed" },
-                { href: "#fans", icon: HeartIcon, label: "Fan wall" },
                 { href: `mailto:${EMAIL}`, icon: MailIcon, label: "Email" },
               ].map((s) => (
                 <a
