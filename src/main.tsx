@@ -9,8 +9,9 @@ createRoot(document.getElementById("root")!).render(
   </StrictMode>
 );
 
+// Unregister any old service workers so changes always show on refresh
 if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("/sw.js").catch(() => {});
+  navigator.serviceWorker.getRegistrations().then((registrations) => {
+    registrations.forEach((reg) => reg.unregister());
   });
 }
