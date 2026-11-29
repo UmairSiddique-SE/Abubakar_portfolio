@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { HANDLE, PROFILE, SOCIALS } from "../data";
+import { HANDLE, SOCIALS } from "../data";
 import { XIcon } from "./Icons";
 
 export default function InstallPwaBanner() {
@@ -63,10 +63,10 @@ export default function InstallPwaBanner() {
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5">
             <span className="font-display text-xs font-bold text-cream truncate">Mahar Abubakar App</span>
-            <span className="text-[9px] font-bold text-mint bg-mint/15 px-1.5 py-0.2 rounded">LIVE</span>
+            <span className="text-[9px] font-bold text-mint bg-mint/15 px-1.5 py-0.2 rounded">CREATOR HUB</span>
           </div>
           <p className="font-mono text-[11px] text-fog truncate">
-            <span className="text-cream font-bold">{PROFILE.followers}</span> Followers • {HANDLE}
+            Official creator hub • {HANDLE}
           </p>
         </div>
 
@@ -75,7 +75,7 @@ export default function InstallPwaBanner() {
             onClick={handleInstall}
             className="flex items-center gap-1.5 rounded-xl bg-tik px-3 py-2 text-xs font-bold text-white shadow-[0_0_15px_rgba(254,44,85,0.5)] transition-transform active:scale-95"
           >
-            <span>Install</span>
+            <span>{deferredPrompt ? "Install" : "Open TikTok"}</span>
           </button>
           <button
             onClick={handleDismiss}

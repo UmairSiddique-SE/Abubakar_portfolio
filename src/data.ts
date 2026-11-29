@@ -1,28 +1,16 @@
 export const HANDLE = "@funnyvelog607";
 export const EMAIL = "collab@maharabubakar.pk";
 
-/* Real, fetched from tiktok.com/@funnyvelog607 */
+/* Public profile identity only. Audience metrics are intentionally not hardcoded. */
 export const PROFILE = {
   nickname: "funny videos 🤣",
   signature: "funny 🤣😆 videos",
-  followers: 25,
-  following: 6,
-  likes: 453,
-  videos: 13,
-  goal: 1000,
   url: "https://www.tiktok.com/@funnyvelog607",
 };
 
 export const SOCIALS = {
   tiktok: PROFILE.url,
 };
-
-export const STATS = [
-  { label: "Followers", value: PROFILE.followers, suffix: "", icon: "users" as const, accent: "text-ice" },
-  { label: "Total Likes", value: PROFILE.likes, suffix: "", icon: "heart" as const, accent: "text-tik" },
-  { label: "Videos", value: PROFILE.videos, suffix: "", icon: "clapper" as const, accent: "text-volt" },
-  { label: "Goal", value: PROFILE.goal, suffix: "", icon: "flame" as const, accent: "text-mint", goal: true },
-];
 
 /* ——— THE COMPLETE SQUAD (roles assigned) ———
    Photos: drop files into src/assets/squad/{slug}.jpg — they appear automatically. */
@@ -144,18 +132,6 @@ export const CATEGORIES = [
   },
 ];
 
-/* Channel breakdown — totals match the live profile (13 videos · 453 likes);
-   category split is the team's own estimate. */
-export const PULSE = {
-  categories: [
-    { key: "Comedy", videos: 5, likes: 187, color: "var(--color-volt)", text: "text-volt", bg: "bg-volt" },
-    { key: "Trends", videos: 4, likes: 142, color: "var(--color-tik)", text: "text-tik", bg: "bg-tik" },
-    { key: "Vlogs", videos: 2, likes: 64, color: "var(--color-ice)", text: "text-ice", bg: "bg-ice" },
-    { key: "Squad", videos: 2, likes: 60, color: "var(--color-grape)", text: "text-grape", bg: "bg-grape" },
-  ],
-  weeks: [0, 1, 1, 2, 2, 2, 3, 2],
-};
-
 export const FAQS = [
   {
     q: "Collab ka rate kya hai?",
@@ -181,45 +157,24 @@ export const FAQS = [
 
 export const MILESTONES = [
   {
-    year: "May 2026",
-    title: "Pehla Qadam",
-    text: "TikTok account bana — aik phone, aik gali, aur bohat saara yaqeen.",
+    year: "Creator",
+    title: "Mahar Abubakar",
+    text: "A creator identity built around desi entertainment, short-form videos and a personal point of view.",
     accent: "bg-ice",
     goal: false,
   },
   {
-    year: "2026",
-    title: "13 Videos, 453 Likes",
-    text: "Comedy, trends aur vlogs — har upload ke saath naya experiment, naya seekhna.",
-    accent: "bg-volt",
-    goal: false,
-  },
-  {
-    year: "Nov 2026",
-    title: "Squad + Website",
-    text: "Poora TikTok Star crew aik saath — aur @funnyvelog607 ka apna official ghar live.",
+    year: "Community",
+    title: "Mahar Squad",
+    text: "The people and creative work behind the videos — meet the team and explore their roles.",
     accent: "bg-tik",
     goal: false,
   },
   {
-    year: "Next",
-    title: "1K Family",
-    text: "Pehla bara milestone — day-one fans ke saath road to 1,000.",
+    year: "Next Chapter",
+    title: "Growing Together",
+    text: "Follow the official TikTok profile for the latest uploads and creator updates.",
     accent: "bg-mint",
-    goal: true,
-  },
-  {
-    year: "Goal",
-    title: "10K + Pehla Collab",
-    text: "Barhti community, behtar production aur pehli brand deal.",
-    accent: "bg-grape",
-    goal: true,
-  },
-  {
-    year: "Sapna",
-    title: "1M — Inshallah",
-    text: "Punjab ki gali se duniya ki For You page tak. Dua karo, saath chalo.",
-    accent: "bg-ice",
     goal: true,
   },
 ];

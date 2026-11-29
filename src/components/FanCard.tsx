@@ -272,7 +272,7 @@ export default function FanCard() {
 
   const copyCaption = async () => {
     const c = card ?? preview;
-    const text = `Main Mahar Squad ka Day-One member hoon! 🚀 Card ${c.code} · ${PROFILE.followers}+ fans, manzil 1K — ${HANDLE} ko abhi follow karo: ${PROFILE.url}`;
+    const text = `Main Mahar Squad ka Day-One member hoon! 🚀 Card ${c.code} · ${HANDLE} ko TikTok par follow karo: ${PROFILE.url}`;
     try {
       await navigator.clipboard.writeText(text);
       setCopied(true);

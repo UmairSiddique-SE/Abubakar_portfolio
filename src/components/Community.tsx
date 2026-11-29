@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { EMAIL, FAQS, PROFILE, SEED_COMMENTS, SOCIALS, type FanComment } from "../data";
+import { EMAIL, FAQS, SEED_COMMENTS, SOCIALS, type FanComment } from "../data";
 import { loadJSON, saveJSON, toast } from "../hooks";
 import {
   CheckIcon,
@@ -62,7 +62,7 @@ export function FanWall() {
     setCity("");
     setMessage("");
     window.dispatchEvent(new CustomEvent("ma-quest", { detail: "comment" }));
-    toast(`Shukriya, ${c.name.split(" ")[0]}! Deewar pe lag gaya ❤️`);
+    toast(`Shukriya, ${c.name.split(" ")[0]}! Aapka message is browser mein save ho gaya ❤️`);
   };
 
   const toggleHeart = (id: string) => {
@@ -85,7 +85,7 @@ export function FanWall() {
             Deewar-e-<span className="grad-text">Mohabbat</span>
           </h2>
           <p data-reveal className="mt-4 max-w-md text-fog">
-            {all.length} community messages. Apna message chhoro aur Mahar Abubakar ki creator community ka hissa bano.
+            Aapka guestbook isi browser mein save hota hai. Yeh messages abhi sab visitors ke saath share nahi hote.
           </p>
 
           <form data-reveal onSubmit={submit} className="mt-8 space-y-4 rounded-3xl border border-edge bg-panel/70 p-6">
@@ -143,7 +143,7 @@ export function FanWall() {
               type="submit"
               className="flex w-full items-center justify-center gap-2.5 rounded-xl grad-hot py-3.5 font-display text-sm font-bold text-white transition-all hover:-translate-y-0.5 hover:shadow-[0_10px_36px_rgba(254,44,85,0.5)]"
             >
-              <SendIcon className="h-4 w-4" /> Deewar pe lagao
+              <SendIcon className="h-4 w-4" /> Save on this device
             </button>
           </form>
         </div>
@@ -151,7 +151,7 @@ export function FanWall() {
         <div className="grid content-start gap-4 sm:grid-cols-2">
           <div className="flex items-center justify-between gap-3 sm:col-span-2">
             <p className="text-sm font-bold text-fog">
-              <span className="font-display text-cream">{all.length}</span> messages
+              <span className="font-display text-cream">{all.length}</span> saved here
             </p>
             <div className="flex rounded-full border border-edge bg-panel/60 p-1">
               {(["new", "top"] as const).map((s) => (
@@ -307,9 +307,9 @@ export function Collab() {
 
               <div data-reveal className="mt-10 grid max-w-md grid-cols-3 gap-3">
                 {[
-                  { n: `${PROFILE.videos}`, l: "Videos live" },
-                  { n: `${PROFILE.likes}`, l: "Total likes" },
-                  { n: "100%", l: "Original content" },
+                  { n: "TikTok", l: "Official profile" },
+                  { n: "Mahar", l: "Creator identity" },
+                  { n: "Squad", l: "Behind the scenes" },
                 ].map((s) => (
                   <div key={s.l} className="rounded-xl border border-edge bg-ink/50 p-3.5 text-center">
                     <div className="font-display text-lg font-extrabold text-cream">{s.n}</div>
@@ -479,7 +479,6 @@ export function Footer() {
                 ["#vibes", "Feed ka Mood"],
                 ["#about", "The Story"],
                 ["#squad", "TikTok Star"],
-                ["#gallery", "Gallery"],
                 ["#fans", "Fan Wall"],
                 ["#club", "Day-One Club"],
               ].map(([href, label]) => (

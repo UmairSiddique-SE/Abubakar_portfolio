@@ -1,7 +1,5 @@
-import { HANDLE, PROFILE, SOCIALS, SQUAD, STATS, compact } from "../data";
-import { useCountUp, useInView } from "../hooks";
+import { HANDLE, SOCIALS, SQUAD } from "../data";
 import {
-  ClapperIcon,
   FlameIcon,
   HeartIcon,
   PlayIcon,
@@ -19,39 +17,9 @@ const TICKER = [
   { text: "PUNJAB TO THE WORLD", color: "text-tik" },
 ];
 
-function StatItem({ stat, active, index }: { stat: (typeof STATS)[number]; active: boolean; index: number }) {
-  const value = useCountUp(stat.value, active, 1700 + index * 200);
-  const isGoal = "goal" in stat && stat.goal;
-  const Icon =
-    stat.icon === "users" ? UsersIcon : stat.icon === "heart" ? HeartIcon : stat.icon === "clapper" ? ClapperIcon : FlameIcon;
-  return (
-    <div
-      data-reveal
-      style={{ "--d": `${index * 90}ms` } as React.CSSProperties}
-      className="group relative px-4 py-7 text-center sm:px-6 sm:py-8"
-    >
-      <Icon className={`mx-auto mb-3 h-5 w-5 ${stat.accent} opacity-80 transition-transform group-hover:scale-125`} />
-      <div className="font-display text-3xl font-extrabold tracking-tight text-cream md:text-4xl">
-        {compact(value)}
-        <span className={stat.accent}>{stat.suffix}</span>
-      </div>
-      <div className="mt-2 text-[11px] font-semibold uppercase tracking-[0.22em] text-fog">{stat.label}</div>
-      {isGoal && (
-        <div className="mx-auto mt-3 h-1.5 w-24 overflow-hidden rounded-full bg-edge/70">
-          <div
-            className="h-full rounded-full bg-gradient-to-r from-mint to-ice transition-[width] duration-[1600ms] ease-out"
-            style={{ width: active ? `${Math.max(2.5, (PROFILE.followers / PROFILE.goal) * 100)}%` : "0%" }}
-          />
-        </div>
-      )}
-    </div>
-  );
-}
-
 import { useEffect, useRef } from "react";
 
 export default function Hero() {
-  const { ref, inView } = useInView<HTMLDivElement>(0.25);
   const blobRef = useRef<HTMLDivElement | null>(null);
 
   /* scroll parallax on the atmosphere layer */
@@ -170,7 +138,7 @@ export default function Hero() {
               ))}
             </div>
             <p className="text-left text-sm text-fog">
-              <span className="font-bold text-cream">{PROFILE.followers} followers</span> — current profile snapshot
+              <span className="font-bold text-cream">Mahar Squad</span> — creator community
               <span className="block text-xs text-fog/70">Follow Mahar Abubakar on TikTok</span>
             </p>
           </div>
@@ -224,14 +192,14 @@ export default function Hero() {
                       <div className="grid h-10 w-10 place-items-center rounded-full bg-black/50 backdrop-blur-md border border-white/20 text-white shadow-lg transition-transform hover:scale-110 active:scale-95">
                         <HeartIcon className="h-5 w-5 text-tik fill-tik" />
                       </div>
-                      <span className="mt-1 text-[10px] font-bold text-white drop-shadow">{compact(PROFILE.likes)}</span>
+                      <span className="mt-1 text-[10px] font-bold text-white drop-shadow">Like</span>
                     </div>
 
                     <div className="flex flex-col items-center">
                       <div className="grid h-10 w-10 place-items-center rounded-full bg-black/50 backdrop-blur-md border border-white/20 text-white shadow-lg transition-transform hover:scale-110 active:scale-95">
                         <FlameIcon className="h-5 w-5 text-volt" />
                       </div>
-                      <span className="mt-1 text-[10px] font-bold text-white drop-shadow">{compact(PROFILE.videos)} videos</span>
+                      <span className="mt-1 text-[10px] font-bold text-white drop-shadow">Videos</span>
                     </div>
 
                     <div className="flex flex-col items-center">
@@ -246,9 +214,6 @@ export default function Hero() {
                   <div className="absolute inset-x-4 bottom-5 z-20 pr-14 text-left">
                     <div className="flex items-center gap-2">
                       <span className="font-display text-sm font-extrabold text-white drop-shadow-md">@funnyvelog607</span>
-                      <span className="rounded-full bg-ice/20 p-0.5 text-ice">
-                        <svg className="h-3 w-3 fill-current" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" /></svg>
-                      </span>
                     </div>
                     <p className="mt-1 line-clamp-2 text-xs font-medium text-white/90 drop-shadow">
                       Mahar Abubakar 👑 TikTok Creator & Entertainer · Punjab, Pakistan
@@ -264,15 +229,6 @@ export default function Hero() {
               </div>
             </div>
           </div>
-        </div>
-      </div>
-
-      {/* ——— stats band ——— */}
-      <div ref={ref} className="relative border-y border-edge bg-coal/80">
-        <div className="mx-auto grid max-w-7xl grid-cols-2 divide-x divide-edge/60 max-lg:[&>*:nth-child(3)]:border-l-0 max-lg:[&>*:nth-child(n+3)]:border-t max-lg:[&>*:nth-child(n+3)]:border-edge/60 lg:grid-cols-4">
-          {STATS.map((s, i) => (
-            <StatItem key={s.label} stat={s} active={inView} index={i} />
-          ))}
         </div>
       </div>
 
