@@ -1,5 +1,5 @@
-import { HANDLE, SOCIALS } from "../data";
-import { ArrowUpRight, SparkIcon, TikTokIcon } from "./Icons";
+import { HANDLE } from "../data";
+import { SparkIcon } from "./Icons";
 
 export default function About() {
   return (
@@ -19,14 +19,6 @@ export default function About() {
           <p className="text-base leading-relaxed text-fog sm:text-lg">
             Mahar Abubakar is a TikTok creator from Punjab, Pakistan. This website is the official place to explore his public TikTok content, meet the Mahar Squad and contact the team for collaborations.
           </p>
-          <a
-            href={SOCIALS.tiktok}
-            target="_blank"
-            rel="noreferrer"
-            className="mt-6 inline-flex items-center gap-2 rounded-xl bg-tik px-5 py-3 text-sm font-bold text-white transition hover:-translate-y-0.5"
-          >
-            <TikTokIcon className="h-4 w-4" /> Follow on TikTok <ArrowUpRight className="h-4 w-4" />
-          </a>
         </div>
       </div>
     </section>
