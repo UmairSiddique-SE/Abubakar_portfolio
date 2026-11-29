@@ -12,40 +12,8 @@ import {
   UsersIcon,
 } from "./Icons";
 
-// Featured real/curated videos that work everywhere with direct interactive previews
-const FEATURED_VIDEOS = [
-  {
-    id: "1",
-    title: "Gali ke CEO vs Asli Zindagi 🎬",
-    views: "24.5K",
-    likes: "3.8K",
-    tag: "Comedy Skit",
-    color: "from-[#fe2c55] to-[#8f5bff]",
-    sound: "Original Sound - Mahar Abubakar",
-  },
-  {
-    id: "2",
-    title: "Punjab di Shaadi aur Squad ka Fit Check 🔥",
-    views: "31.2K",
-    likes: "5.1K",
-    tag: "Viral Trend",
-    color: "from-[#25f4ee] to-[#8f5bff]",
-    sound: "Desi Beat Viral Trend",
-  },
-  {
-    id: "3",
-    title: "Ammi ke Taane aur Cricket Match 🤣",
-    views: "19.8K",
-    likes: "2.9K",
-    tag: "Desi Humor",
-    color: "from-[#ffb62e] to-[#fe2c55]",
-    sound: "Comedy Dialogues Punjab",
-  },
-];
-
 export default function TikTokLive() {
   const [copied, setCopied] = useState(false);
-  const [activeVideo, setActiveVideo] = useState(0);
 
   const copyHandle = async () => {
     try {
@@ -185,61 +153,16 @@ export default function TikTokLive() {
               </div>
             </div>
 
-            {/* Main Stage Video Player Preview */}
-            <div className="relative min-h-[440px] sm:min-h-[500px] flex-1 bg-ink overflow-hidden flex flex-col justify-end p-6 sm:p-10">
-              <img
-                src="/images/abubakar-hero.jpg"
-                alt="Mahar Abubakar Featured Reel"
-                className="absolute inset-0 h-full w-full object-cover object-center opacity-40 transition-transform duration-700 hover:scale-105"
+            {/* Live TikTok Embed Player */}
+            <div className="relative min-h-[540px] sm:min-h-[600px] flex-1 bg-ink">
+              <iframe
+                src={`https://www.tiktok.com/embed/${HANDLE}`}
+                title="Mahar Abubakar — Live TikTok Feed"
+                className="h-[540px] sm:h-[600px] w-full border-0 bg-ink"
+                loading="lazy"
+                allow="encrypted-media; fullscreen"
+                allowFullScreen
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/70 to-transparent" />
-
-              {/* Video Info Overlay */}
-              <div className="relative z-10 max-w-lg">
-                <span className="inline-block rounded-full bg-tik px-3 py-1 text-xs font-bold uppercase tracking-wider text-white mb-3">
-                  {FEATURED_VIDEOS[activeVideo].tag}
-                </span>
-                <h3 className="font-display text-2xl sm:text-3xl font-black text-white leading-snug">
-                  {FEATURED_VIDEOS[activeVideo].title}
-                </h3>
-                <p className="mt-2 text-sm text-fog font-medium flex items-center gap-2">
-                  <span>🎵 {FEATURED_VIDEOS[activeVideo].sound}</span>
-                </p>
-
-                <div className="mt-4 flex items-center gap-4 text-xs font-mono text-cream/90">
-                  <span className="flex items-center gap-1.5 font-bold"><HeartIcon className="h-4 w-4 text-tik fill-tik" /> {FEATURED_VIDEOS[activeVideo].likes}</span>
-                  <span className="flex items-center gap-1.5 font-bold"><UsersIcon className="h-4 w-4 text-ice" /> {FEATURED_VIDEOS[activeVideo].views} Views</span>
-                </div>
-
-                <div className="mt-6 flex flex-wrap items-center gap-3">
-                  <a
-                    href={SOCIALS.tiktok}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="flex items-center gap-2 rounded-xl bg-tik px-6 py-3 font-display text-sm font-bold text-white shadow-lg transition-transform hover:-translate-y-0.5 active:scale-95"
-                  >
-                    <PlayIcon className="h-4 w-4" /> Watch on TikTok
-                  </a>
-                </div>
-              </div>
-
-              {/* Video Selector Tabs */}
-              <div className="relative z-10 mt-8 grid grid-cols-3 gap-2.5 pt-4 border-t border-white/10">
-                {FEATURED_VIDEOS.map((v, i) => (
-                  <button
-                    key={v.id}
-                    onClick={() => setActiveVideo(i)}
-                    className={`rounded-xl p-2.5 text-left transition-all ${
-                      activeVideo === i
-                        ? "bg-panel/90 border border-tik/50 shadow-md"
-                        : "bg-ink/60 border border-edge/60 hover:border-white/20 opacity-70"
-                    }`}
-                  >
-                    <p className="font-display text-[11px] font-bold text-cream truncate">{v.title}</p>
-                    <p className="text-[10px] text-fog font-mono mt-0.5">{v.views} views</p>
-                  </button>
-                ))}
-              </div>
             </div>
           </div>
         </div>
