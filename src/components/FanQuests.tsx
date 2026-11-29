@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { PROFILE } from "../data";
 import { loadJSON, saveJSON, toast } from "../hooks";
-import { ArrowUpRight, CheckIcon, CrownIcon, HeartIcon, SendIcon, SparkIcon, SunIcon, TikTokIcon, UsersIcon, XIcon } from "./Icons";
+import { ArrowUpRight, CheckIcon, CrownIcon, HeartIcon, SendIcon, SparkIcon, SunIcon, UsersIcon, XIcon } from "./Icons";
 
 type QState = {
   vibes: number;
@@ -28,7 +27,7 @@ export default function FanQuests() {
   const boxRef = useRef<HTMLDivElement | null>(null);
   const prevDone = useRef(-1);
 
-  /* listen for quest events + follow-link clicks + record current theme */
+  /* listen for local quest events + record current theme */
   useEffect(() => {
     const apply = (key: string) => {
       setState((s) => {
@@ -45,15 +44,10 @@ export default function FanQuests() {
       });
     };
     const onQuest = (e: Event) => apply((e as CustomEvent<string>).detail);
-    const onClick = (e: MouseEvent) => {
-      if ((e.target as HTMLElement).closest?.(`a[href*="tiktok.com/@funnyvelog607"]`)) apply("follow");
-    };
     window.addEventListener("ma-quest", onQuest);
-    document.addEventListener("click", onClick);
     apply(document.documentElement.classList.contains("light") ? "theme-light" : "theme-dark");
     return () => {
       window.removeEventListener("ma-quest", onQuest);
-      document.removeEventListener("click", onClick);
     };
   }, []);
 
@@ -81,7 +75,6 @@ export default function FanQuests() {
       { id: "card", icon: SparkIcon, label: "Apna member card banao", done: state.card, href: "#club", cta: "Club" },
       { id: "comment", icon: SendIcon, label: "Fan wall pe message chhoro", done: state.comment, href: "#fans", cta: "Fans" },
       { id: "theme", icon: SunIcon, label: "Light aur dark dono try karo", done: state.themes.length >= 2, prog: state.themes.length, target: 2 },
-      { id: "follow", icon: TikTokIcon, label: "Follow button dabao", done: state.follow, href: PROFILE.url, cta: "TikTok", ext: true },
     ],
     [state]
   );
@@ -98,7 +91,7 @@ export default function FanQuests() {
     }
     if (done > prevDone.current) {
       setPing((p) => p + 1);
-      toast(done === quests.length ? "Squad Family ban gaye! 👑 Poore 6/6!" : `Level up — ${LEVELS[done]}! ${done}/6 quests ✨`);
+      toast(done === quests.length ? "Squad Family ban gaye! 👑 Poore 5/5!" : `Level up — ${LEVELS[done]}! ${done}/6 quests ✨`);
     }
     prevDone.current = done;
   }, [done, quests.length]);
@@ -173,7 +166,7 @@ export default function FanQuests() {
         key={ping}
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        aria-label={`Fan level: ${level}, ${done} of 6 quests`}
+        aria-label={`Fan level: ${level}, ${done} of 5 quests`}
         className={`glass flex items-center gap-2.5 rounded-full py-2 pl-2 pr-4 shadow-[0_8px_32px_rgba(0,0,0,0.45)] transition-all hover:-translate-y-0.5 ${ping ? "animate-pop" : ""}`}
       >
         <span className="relative grid h-9 w-9 place-items-center">
