@@ -103,21 +103,39 @@ export default function TikTokLive() {
                 data-embed-type="creator"
                 style={{ maxWidth: "780px", minWidth: "288px", width: "100%", margin: "0 auto" }}
               >
-                <section className="flex flex-col items-center justify-center gap-3 py-16 text-center">
-                  <img
-                    src="/images/abubakar-hero.jpg"
-                    alt="Mahar Abubakar"
-                    className="h-20 w-20 rounded-full border-2 border-tik object-cover shadow-lg"
-                  />
-                  <p className="font-display text-lg font-bold text-cream">Mahar Abubakar</p>
-                  <p className="text-xs text-fog">Official TikTok profile</p>
+                <section className="flex flex-col items-center justify-center gap-4 py-10 text-center px-4">
+                  <div className="relative">
+                    <span className="absolute -inset-1.5 rounded-full bg-gradient-to-br from-tik to-ice opacity-70 blur-sm" />
+                    <img
+                      src="/images/abubakar-hero.jpg"
+                      alt="Mahar Abubakar"
+                      className="relative h-24 w-24 rounded-full border-[3px] border-ink object-cover shadow-xl"
+                    />
+                  </div>
+                  <div>
+                    <p className="font-display text-xl font-extrabold text-cream">Mahar Abubakar</p>
+                    <p className="text-sm font-mono text-ice mt-0.5">{HANDLE}</p>
+                    <p className="text-xs text-fog mt-1">funny 🤣😆 videos · Punjab, Pakistan</p>
+                  </div>
+                  <div className="grid grid-cols-3 gap-3 w-full max-w-xs mt-1">
+                    {[
+                      { n: PROFILE.followers, l: "Followers" },
+                      { n: PROFILE.likes, l: "Likes" },
+                      { n: PROFILE.videos, l: "Videos" },
+                    ].map((s) => (
+                      <div key={s.l} className="rounded-xl border border-edge bg-ink/60 px-2 py-2.5 text-center">
+                        <div className="font-display text-lg font-extrabold text-cream">{s.n}</div>
+                        <div className="text-[9px] font-bold uppercase tracking-widest text-fog">{s.l}</div>
+                      </div>
+                    ))}
+                  </div>
                   <a
                     target="_blank"
                     rel="noreferrer"
                     href={SOCIALS.tiktok}
-                    className="mt-2 inline-flex items-center gap-2 rounded-xl bg-tik px-5 py-2.5 font-display text-xs font-bold text-white shadow-md hover:-translate-y-0.5 transition-transform"
+                    className="mt-1 inline-flex items-center gap-2 rounded-xl bg-tik px-6 py-3 font-display text-sm font-bold text-white shadow-[0_6px_28px_rgba(254,44,85,0.45)] hover:-translate-y-0.5 transition-transform"
                   >
-                    <TikTokIcon className="h-4 w-4" /> Watch {HANDLE} on TikTok
+                    <TikTokIcon className="h-4 w-4" /> Open {HANDLE} on TikTok
                   </a>
                 </section>
               </blockquote>

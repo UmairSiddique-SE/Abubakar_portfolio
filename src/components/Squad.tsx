@@ -228,16 +228,6 @@ export default function Squad() {
           </p>
         </div>
 
-        {/* Squad Group Photo */}
-        <div data-reveal className="mx-auto mt-10 max-w-md overflow-hidden rounded-3xl border border-edge bg-panel/70 p-2 shadow-[0_20px_70px_rgba(0,0,0,0.45)]">
-          <img
-            src="/images/mahar-squad-group.jpg"
-            alt="Mahar Squad — TikTok Stars Group Photo"
-            loading="lazy"
-            className="w-full rounded-2xl object-cover"
-          />
-        </div>
-
         {/* ——— captain card ——— */}
         <div data-reveal className="mt-14">
           <div className="group relative overflow-hidden rounded-3xl p-[2px] grad-brand">
