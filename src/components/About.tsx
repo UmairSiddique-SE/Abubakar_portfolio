@@ -66,8 +66,7 @@ export default function About() {
               May 2026 mein aik phone uthaya, pehli video upload ki — <span className="text-ice">aur us din se camera band nahi hua.</span>
             </p>
             <p>
-              Abhi <span className="font-semibold text-cream">{PROFILE.videos} videos, {PROFILE.likes} likes aur {PROFILE.followers} day-one fans</span> —
-              safar abhi shuru hua hai, lekin formula pehle din se clear hai:{" "}
+              Safar abhi shuru hua hai, lekin formula pehle din se clear hai:{" "}
               <span className="font-semibold text-cream">apni mitti, apni zubaan, apna humor.</span> Ammi ke taane, gali ke
               CEO, shaadi season ke fit checks — jo hum sab ki zindagi hai, wahi screen pe hai.
             </p>
