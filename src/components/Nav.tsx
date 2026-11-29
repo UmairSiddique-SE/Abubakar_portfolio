@@ -1,16 +1,13 @@
 import { useEffect, useState } from "react";
 import { EMAIL, HANDLE, SOCIALS } from "../data";
 import { useScrollLock, useTheme } from "../hooks";
-import { MailIcon, MenuIcon, MoonIcon, SunIcon, TikTokIcon, XIcon } from "./Icons";
+import { MenuIcon, MoonIcon, SunIcon, TikTokIcon, XIcon } from "./Icons";
 
 const LINKS = [
   { id: "home", label: "Home" },
   { id: "live", label: "Live" },
-  { id: "vibes", label: "Vibes" },
   { id: "about", label: "Story" },
   { id: "squad", label: "Squad" },
-  { id: "fans", label: "Fans" },
-  { id: "club", label: "Club" },
   { id: "collab", label: "Collab" },
 ];
 
@@ -133,26 +130,6 @@ export default function Nav() {
             open ? "max-h-[85vh] opacity-100 overflow-y-auto" : "max-h-0 opacity-0 border-b-0"
           }`}
         >
-          {/* Mobile Profile Card Header in Menu */}
-          <div className="flex items-center gap-3.5 border-b border-edge/80 bg-panel/60 p-4 mx-4 mt-3 rounded-2xl">
-            <img src="/images/abubakar-hero.jpg" alt="Mahar Abubakar" className="h-12 w-12 rounded-xl object-cover border border-white/20 shadow-md" />
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-1.5">
-                <span className="font-display text-sm font-bold text-cream truncate">Mahar Abubakar</span>
-                <span className="text-[10px] text-tik font-bold bg-tik/15 px-1.5 py-0.5 rounded-full">PRO</span>
-              </div>
-              <p className="font-mono text-xs text-fog/80 truncate">{HANDLE}</p>
-            </div>
-            <a
-              href={SOCIALS.tiktok}
-              target="_blank"
-              rel="noreferrer"
-              className="shrink-0 rounded-xl bg-tik px-3 py-1.5 text-xs font-bold text-white shadow"
-            >
-              Follow
-            </a>
-          </div>
-
           <ul className="grid grid-cols-2 gap-2 px-4 py-3">
             {LINKS.map((l, i) => (
               <li key={l.id}>
@@ -171,12 +148,8 @@ export default function Nav() {
               </li>
             ))}
           </ul>
-          <div className="flex items-center justify-between border-t border-edge/80 px-5 py-4 bg-coal/40">
-            <span className="text-xs font-mono text-ice font-semibold">{HANDLE}</span>
-            <div className="flex items-center gap-2">
-              <a href={SOCIALS.tiktok} target="_blank" rel="noreferrer" aria-label="TikTok" className="grid h-9 w-9 place-items-center rounded-xl border border-edge bg-panel/80 text-fog hover:text-ice transition-colors"><TikTokIcon className="h-4 w-4" /></a>
-              <a href={`mailto:${EMAIL}`} aria-label="Email" className="grid h-9 w-9 place-items-center rounded-xl border border-edge bg-panel/80 text-fog hover:text-mint transition-colors"><MailIcon className="h-4 w-4" /></a>
-            </div>
+          <div className="flex justify-end border-t border-edge/80 px-5 py-3">
+            <a href={`mailto:${EMAIL}`} className="text-xs font-semibold text-fog transition-colors hover:text-ice">Contact by email</a>
           </div>
         </div>
       </header>

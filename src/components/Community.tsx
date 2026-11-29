@@ -1,214 +1,15 @@
-import { useMemo, useState } from "react";
-import { EMAIL, FAQS, SEED_COMMENTS, SOCIALS, type FanComment } from "../data";
-import { loadJSON, saveJSON, toast } from "../hooks";
+import { useState } from "react";
+import { EMAIL, SOCIALS } from "../data";
+import { toast } from "../hooks";
 import {
   CheckIcon,
   CopyIcon,
-  HeartIcon,
+  MailIcon,
   MapPinIcon,
   PlayIcon,
-  MailIcon,
   SendIcon,
   TikTokIcon,
 } from "./Icons";
-
-const AVATAR_GRADS = [
-  "from-ice to-grape",
-  "from-tik to-volt",
-  "from-grape to-tik",
-  "from-volt to-mint",
-  "from-mint to-ice",
-  "from-tik to-grape",
-];
-
-/* ————————————————— FAN WALL ————————————————— */
-
-export function FanWall() {
-  const [userComments, setUserComments] = useState<FanComment[]>(() => loadJSON<FanComment[]>("ma-fan-comments", []));
-  const [hearted, setHearted] = useState<string[]>(() => loadJSON<string[]>("ma-fan-hearts", []));
-  const [name, setName] = useState("");
-  const [city, setCity] = useState("");
-  const [message, setMessage] = useState("");
-  const [error, setError] = useState("");
-  const [freshId, setFreshId] = useState<string | null>(null);
-
-  const all = useMemo(() => [...userComments, ...SEED_COMMENTS], [userComments]);
-  const [sort, setSort] = useState<"new" | "top">("new");
-  const sorted = useMemo(() => {
-    if (sort === "new") return all;
-    return [...all].sort(
-      (a, b) => b.hearts + (hearted.includes(b.id) ? 1 : 0) - (a.hearts + (hearted.includes(a.id) ? 1 : 0))
-    );
-  }, [all, sort, hearted]);
-
-  const submit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (name.trim().length < 2) return setError("Naam toh batao — kam az kam 2 letters 😄");
-    if (message.trim().length < 5) return setError("Thora aur pyaar likho — message bohat chhota hai!");
-    const c: FanComment = {
-      id: `u${Date.now()}`,
-      name: name.trim(),
-      city: city.trim() || "Pakistan",
-      message: message.trim(),
-      hearts: 0,
-      time: "abhi",
-    };
-    const next = [c, ...userComments].slice(0, 30);
-    setUserComments(next);
-    saveJSON("ma-fan-comments", next);
-    setFreshId(c.id);
-    setError("");
-    setName("");
-    setCity("");
-    setMessage("");
-    window.dispatchEvent(new CustomEvent("ma-quest", { detail: "comment" }));
-    toast(`Shukriya, ${c.name.split(" ")[0]}! Aapka message is browser mein save ho gaya ❤️`);
-  };
-
-  const toggleHeart = (id: string) => {
-    setHearted((prev) => {
-      const next = prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id];
-      saveJSON("ma-fan-hearts", next);
-      return next;
-    });
-  };
-
-  return (
-    <section id="fans" className="relative overflow-hidden border-t border-edge py-24 lg:py-32">
-      <div className="pointer-events-none absolute -right-40 top-20 h-[440px] w-[440px] rounded-full bg-tik/10 blur-[130px]" />
-      <div className="relative mx-auto grid max-w-7xl gap-12 px-4 sm:px-6 lg:grid-cols-[5fr_7fr] lg:gap-16 lg:px-8">
-        <div className="lg:sticky lg:top-28 lg:self-start">
-          <p data-reveal className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.3em] text-tik">
-            <HeartIcon filled className="h-4 w-4" /> Fan Love
-          </p>
-          <h2 data-reveal className="mt-3 font-display text-4xl font-black tracking-tight text-cream sm:text-5xl">
-            Deewar-e-<span className="grad-text">Mohabbat</span>
-          </h2>
-          <p data-reveal className="mt-4 max-w-md text-fog">
-            Aapka guestbook isi browser mein save hota hai. Yeh messages abhi sab visitors ke saath share nahi hote.
-          </p>
-
-          <form data-reveal onSubmit={submit} className="mt-8 space-y-4 rounded-3xl border border-edge bg-panel/70 p-6">
-            <div className="grid gap-4 sm:grid-cols-2">
-              <label className="block">
-                <span className="mb-1.5 block text-[11px] font-bold uppercase tracking-widest text-fog">Naam *</span>
-                <input
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="Aap ka naam"
-                  maxLength={40}
-                  className="w-full rounded-xl border border-edge bg-ink/70 px-4 py-3 text-sm text-cream placeholder:text-fog/50 transition-colors focus:border-ice"
-                />
-              </label>
-              <label className="block">
-                <span className="mb-1.5 block text-[11px] font-bold uppercase tracking-widest text-fog">Shehar</span>
-                <input
-                  value={city}
-                  onChange={(e) => setCity(e.target.value)}
-                  placeholder="Lahore, Karachi…"
-                  maxLength={30}
-                  className="w-full rounded-xl border border-edge bg-ink/70 px-4 py-3 text-sm text-cream placeholder:text-fog/50 transition-colors focus:border-ice"
-                />
-              </label>
-            </div>
-            <label className="block">
-              <span className="mb-1.5 block text-[11px] font-bold uppercase tracking-widest text-fog">Message *</span>
-              <textarea
-                value={message}
-                onChange={(e) => setMessage(e.target.value)}
-                placeholder="Dil ki baat likh do…"
-                rows={3}
-                maxLength={220}
-                className="w-full resize-none rounded-xl border border-edge bg-ink/70 px-4 py-3 text-sm text-cream placeholder:text-fog/50 transition-colors focus:border-ice"
-              />
-            </label>
-            <div className="flex items-center justify-between gap-3">
-              <div className="flex gap-1.5">
-                {["❤️", "😂", "🔥", "🇵🇰"].map((em) => (
-                  <button
-                    key={em}
-                    type="button"
-                    onClick={() => setMessage((m) => (m + " " + em).trimStart())}
-                    className="grid h-9 w-9 place-items-center rounded-lg border border-edge bg-ink/60 text-base transition-transform hover:-translate-y-0.5 hover:border-fog/50"
-                    aria-label={`Add ${em}`}
-                  >
-                    {em}
-                  </button>
-                ))}
-              </div>
-              <span className="font-mono text-[11px] text-fog/60">{message.length}/220</span>
-            </div>
-            {error && <p className="rounded-lg bg-tik/10 px-3 py-2 text-[13px] font-semibold text-tik">{error}</p>}
-            <button
-              type="submit"
-              className="flex w-full items-center justify-center gap-2.5 rounded-xl grad-hot py-3.5 font-display text-sm font-bold text-white transition-all hover:-translate-y-0.5 hover:shadow-[0_10px_36px_rgba(254,44,85,0.5)]"
-            >
-              <SendIcon className="h-4 w-4" /> Save on this device
-            </button>
-          </form>
-        </div>
-
-        <div className="grid content-start gap-4 sm:grid-cols-2">
-          <div className="flex items-center justify-between gap-3 sm:col-span-2">
-            <p className="text-sm font-bold text-fog">
-              <span className="font-display text-cream">{all.length}</span> saved here
-            </p>
-            <div className="flex rounded-full border border-edge bg-panel/60 p-1">
-              {(["new", "top"] as const).map((s) => (
-                <button
-                  key={s}
-                  onClick={() => setSort(s)}
-                  aria-pressed={sort === s}
-                  className={`rounded-full px-4 py-1.5 text-[11px] font-bold uppercase tracking-widest transition-all ${
-                    sort === s ? "grad-brand text-ink shadow-[0_2px_14px_rgba(143,91,255,0.35)]" : "text-fog hover:text-cream"
-                  }`}
-                >
-                  {s === "new" ? "⏱ Naye" : "❤️ Top"}
-                </button>
-              ))}
-            </div>
-          </div>
-          {sorted.map((c, i) => {
-            const isHearted = hearted.includes(c.id);
-            return (
-              <article
-                key={c.id}
-                {...(c.id.startsWith("u") ? {} : { "data-reveal": true })}
-                style={{ "--d": `${(i % 4) * 60}ms` } as React.CSSProperties}
-                className={`rounded-2xl border bg-panel/70 p-5 transition-all duration-300 hover:-translate-y-1 hover:border-fog/40 ${
-                  c.id.startsWith("u") ? "animate-card-in" : ""
-                } ${freshId === c.id ? "border-ice/70 shadow-[0_0_36px_rgba(37,244,238,0.2)]" : "border-edge"}`}
-              >
-                <div className="flex items-center gap-3">
-                  <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-full bg-gradient-to-br ${AVATAR_GRADS[i % AVATAR_GRADS.length]} font-display text-sm font-extrabold text-ink`}>
-                    {c.name.charAt(0).toUpperCase()}
-                  </span>
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-bold text-cream">{c.name}</p>
-                    <p className="flex items-center gap-1 text-[11px] text-fog">
-                      <MapPinIcon className="h-3 w-3" /> {c.city} · {c.time}
-                    </p>
-                  </div>
-                </div>
-                <p className="mt-3 text-[14px] leading-relaxed text-cream/90">{c.message}</p>
-                <button
-                  onClick={() => toggleHeart(c.id)}
-                  className={`mt-4 flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px] font-bold transition-colors ${
-                    isHearted ? "bg-tik/15 text-tik" : "bg-edge/40 text-fog hover:text-tik"
-                  }`}
-                  aria-label="Heart this message"
-                >
-                  <HeartIcon filled={isHearted} className={`h-3.5 w-3.5 ${isHearted ? "animate-pop" : ""}`} />
-                  {c.hearts + (isHearted ? 1 : 0)}
-                </button>
-              </article>
-            );
-          })}
-        </div>
-      </div>
-    </section>
-  );
-}
 
 /* ————————————————— COLLAB ————————————————— */
 
@@ -286,7 +87,6 @@ export function Collab() {
                   {[
                     { href: SOCIALS.tiktok, icon: TikTokIcon, label: "TikTok", hover: "hover:text-ice hover:border-ice/50" },
                     { href: "#live", icon: PlayIcon, label: "Live feed", hover: "hover:text-tik hover:border-tik/50" },
-                    { href: "#fans", icon: HeartIcon, label: "Fan wall", hover: "hover:text-tik hover:border-tik/50" },
                     { href: `mailto:${EMAIL}`, icon: MailIcon, label: "Email", hover: "hover:text-mint hover:border-mint/50" },
                   ].map((s) => (
                     <a
@@ -305,18 +105,6 @@ export function Collab() {
                 </div>
               </div>
 
-              <div data-reveal className="mt-10 grid max-w-md grid-cols-3 gap-3">
-                {[
-                  { n: "TikTok", l: "Official profile" },
-                  { n: "Mahar", l: "Creator identity" },
-                  { n: "Squad", l: "Behind the scenes" },
-                ].map((s) => (
-                  <div key={s.l} className="rounded-xl border border-edge bg-ink/50 p-3.5 text-center">
-                    <div className="font-display text-lg font-extrabold text-cream">{s.n}</div>
-                    <div className="mt-1 text-[10px] font-semibold uppercase tracking-wider text-fog">{s.l}</div>
-                  </div>
-                ))}
-              </div>
             </div>
 
             {/* right — form */}
@@ -395,34 +183,6 @@ export function Collab() {
           </div>
         </div>
 
-        {/* ——— FAQ ——— */}
-        <div className="mt-14">
-          <div data-reveal className="flex flex-wrap items-end justify-between gap-4">
-            <h3 className="font-display text-2xl font-black tracking-tight text-cream sm:text-3xl">
-              Sawal? <span className="grad-text">Jawab.</span>
-            </h3>
-            <p className="text-sm text-fog">Jo sab poochte hain — aik jagah.</p>
-          </div>
-          <div className="mt-6 grid gap-3 md:grid-cols-2">
-            {FAQS.map((f, i) => (
-              <details
-                key={f.q}
-                data-reveal
-                style={{ "--d": `${(i % 2) * 70}ms` } as React.CSSProperties}
-                className="group rounded-2xl border border-edge bg-panel/70 transition-colors open:border-grape/50 hover:border-fog/40 open:hover:border-grape/50"
-              >
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-[14.5px] font-bold text-cream [&::-webkit-details-marker]:hidden">
-                  {f.q}
-                  <span className="relative grid h-7 w-7 shrink-0 place-items-center rounded-lg border border-edge text-fog transition-all group-open:border-grape/50 group-open:text-grape">
-                    <span className="absolute h-[2px] w-3 rounded-full bg-current" />
-                    <span className="absolute h-3 w-[2px] rounded-full bg-current transition-all duration-300 group-open:rotate-90 group-open:opacity-0" />
-                  </span>
-                </summary>
-                <p className="faq-body px-5 pb-5 text-[13.5px] leading-relaxed text-fog">{f.a}</p>
-              </details>
-            ))}
-          </div>
-        </div>
       </div>
     </section>
   );
@@ -455,7 +215,6 @@ export function Footer() {
               {[
                 { href: SOCIALS.tiktok, icon: TikTokIcon, label: "TikTok" },
                 { href: "#live", icon: PlayIcon, label: "Live feed" },
-                { href: "#fans", icon: HeartIcon, label: "Fan wall" },
                 { href: `mailto:${EMAIL}`, icon: MailIcon, label: "Email" },
               ].map((s) => (
                 <a
@@ -476,11 +235,8 @@ export function Footer() {
             <ul className="mt-4 space-y-2.5 text-sm">
               {[
                 ["#live", "Live TikTok Feed"],
-                ["#vibes", "Feed ka Mood"],
                 ["#about", "The Story"],
                 ["#squad", "TikTok Star"],
-                ["#fans", "Fan Wall"],
-                ["#club", "Day-One Club"],
               ].map(([href, label]) => (
                 <li key={href}>
                   <a href={href} className="text-fog transition-colors hover:text-ice">{label}</a>
@@ -494,7 +250,6 @@ export function Footer() {
             <ul className="mt-4 space-y-2.5 text-sm text-fog">
               <li><a href={`mailto:${EMAIL}`} className="font-mono transition-colors hover:text-ice">{EMAIL}</a></li>
               <li><a href="#collab" className="transition-colors hover:text-ice">Brand collabs</a></li>
-              <li><a href="#collab" className="transition-colors hover:text-ice">Squad applications</a></li>
               <li className="flex items-center gap-1.5"><MapPinIcon className="h-3.5 w-3.5 text-tik" /> Punjab, Pakistan</li>
             </ul>
           </div>

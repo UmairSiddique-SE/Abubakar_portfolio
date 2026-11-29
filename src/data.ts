@@ -1,19 +1,11 @@
 export const HANDLE = "@funnyvelog607";
 export const EMAIL = "collab@maharabubakar.pk";
 
-/* Public profile identity only. Audience metrics are intentionally not hardcoded. */
-export const PROFILE = {
-  nickname: "funny videos 🤣",
-  signature: "funny 🤣😆 videos",
-  url: "https://www.tiktok.com/@funnyvelog607",
-};
-
 export const SOCIALS = {
-  tiktok: PROFILE.url,
+  tiktok: "https://www.tiktok.com/@funnyvelog607",
 };
 
-/* ——— THE COMPLETE SQUAD (roles assigned) ———
-   Photos: drop files into src/assets/squad/{slug}.jpg — they appear automatically. */
+/* Mahar Squad members and their roles. Portraits are served from the image CDN. */
 export type Member = {
   slug: string;
   name: string;
@@ -100,98 +92,3 @@ export const SQUAD: Member[] = [
   },
 ];
 
-/* Content categories — every card leads to the real live feed */
-export const CATEGORIES = [
-  {
-    title: "Comedy Skits",
-    icon: "laugh" as const,
-    accent: "volt" as const,
-    desc: "Ammi ke taane, gali ke CEO, doston ki beizzati — asli zindagi ki comedy.",
-    tags: ["#desicomedy", "#skits"],
-  },
-  {
-    title: "Trend Drops",
-    icon: "flame" as const,
-    accent: "tik" as const,
-    desc: "Jo trend chale, apne desi andaaz mein — pehle din, poore confidence ke saath.",
-    tags: ["#trends", "#fyp"],
-  },
-  {
-    title: "Desi Vlogs",
-    icon: "clapper" as const,
-    accent: "ice" as const,
-    desc: "Chai, chhat aur shehar — subah se raat tak ki chhoti chhoti kahaniyan.",
-    tags: ["#vlog", "#punjab"],
-  },
-  {
-    title: "Squad Moments",
-    icon: "users" as const,
-    accent: "grape" as const,
-    desc: "Paanch yaar, aik camera — shoots ke peeche ki asli masti aur dosti.",
-    tags: ["#maharsquad", "#bts"],
-  },
-];
-
-export const FAQS = [
-  {
-    q: "Collab ka rate kya hai?",
-    a: "Brand collaboration, shoutout ya event ke liye neeche proposal form use karein. Proposal aapke email app mein ready hota hai.",
-  },
-  {
-    q: "Content kis style ka hota hai?",
-    a: "Clean desi comedy, trends aur vlogs — family-friendly, poori squad ke saath. Aisa content jo ghar mein sab ke saath dekha ja sake, yehi humari pehchaan hai.",
-  },
-  {
-    q: "Videos kab upload hoti hain?",
-    a: "Latest uploads aur current activity ke liye official TikTok profile check karein.",
-  },
-  {
-    q: "Squad mein kaise shamil ho sakta hoon?",
-    a: "Squad ya collaboration request ke liye neeche Collab section mein details bhejein.",
-  },
-  {
-    q: "Day-One member card kya cheez hai?",
-    a: "Club section mein apna naam likho, TikTok-style member card banao, PNG download karo aur story pe squad ko tag karo. Best cards ko shoutout milta hai!",
-  },
-];
-
-export const MILESTONES = [
-  {
-    year: "Creator",
-    title: "Mahar Abubakar",
-    text: "A creator identity built around desi entertainment, short-form videos and a personal point of view.",
-    accent: "bg-ice",
-    goal: false,
-  },
-  {
-    year: "Community",
-    title: "Mahar Squad",
-    text: "The people and creative work behind the videos — meet the team and explore their roles.",
-    accent: "bg-tik",
-    goal: false,
-  },
-  {
-    year: "Next Chapter",
-    title: "Growing Together",
-    text: "Follow the official TikTok profile for the latest uploads and creator updates.",
-    accent: "bg-mint",
-    goal: true,
-  },
-];
-
-export type FanComment = {
-  id: string;
-  name: string;
-  city: string;
-  message: string;
-  hearts: number;
-  time: string;
-};
-
-export const SEED_COMMENTS: FanComment[] = [];
-
-export function compact(n: number): string {
-  if (n >= 1_000_000) return (n / 1_000_000).toFixed(1).replace(/\.0$/, "") + "M";
-  if (n >= 1_000) return (n / 1_000).toFixed(1).replace(/\.0$/, "") + "K";
-  return String(n);
-}
