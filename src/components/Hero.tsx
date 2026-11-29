@@ -1,7 +1,6 @@
 import { HANDLE, SOCIALS, SQUAD } from "../data";
 import {
   PlayIcon,
-  TikTokIcon,
   UsersIcon,
 } from "./Icons";
 
@@ -10,7 +9,6 @@ const TICKER = [
   { text: "TRENDS", color: "text-tik" },
   { text: "VLOGS", color: "text-volt" },
   { text: "MAHAR SQUAD", color: "text-grape" },
-  { text: "ROAD TO 1K", color: "text-mint" },
   { text: "FAMILY FRIENDLY", color: "text-ice" },
   { text: "PUNJAB TO THE WORLD", color: "text-tik" },
 ];
