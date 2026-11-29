@@ -9,7 +9,6 @@ const LINKS = [
   { id: "vibes", label: "Vibes" },
   { id: "about", label: "Story" },
   { id: "squad", label: "Squad" },
-  { id: "gallery", label: "Gallery" },
   { id: "fans", label: "Fans" },
   { id: "club", label: "Club" },
   { id: "collab", label: "Collab" },
