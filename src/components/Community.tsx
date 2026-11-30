@@ -235,7 +235,8 @@ export function Footer() {
               {[
                 ["#live", "Live TikTok Feed"],
                 ["#about", "The Story"],
-                ["#squad", "TikTok Star"],
+                ["#squad", "Meet the Mahar Squad"],
+                ["/creators/", "Creator Profile Directory"],
               ].map(([href, label]) => (
                 <li key={href}>
                   <a href={href} className="text-fog transition-colors hover:text-ice">{label}</a>
