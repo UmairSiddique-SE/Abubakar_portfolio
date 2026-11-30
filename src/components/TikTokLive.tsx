@@ -86,7 +86,6 @@ export default function TikTokLive() {
   const [profile, setProfile] = useState<TikTokProfile>(DEFAULT_PROFILE);
   const [videos, setVideos] = useState<TikTokVideo[]>([]);
   const [tab, setTab] = useState<"videos" | "embed">("videos");
-  const [activeVideo, setActiveVideo] = useState<TikTokVideo | null>(null);
 
   const fetchTikTokData = useCallback(async (fresh = false, silent = false) => {
     if (fresh) setRefreshing(true);
@@ -218,16 +217,6 @@ export default function TikTokLive() {
       script.remove();
     };
   }, [tab]);
-
-  // Close video modal on Escape
-  useEffect(() => {
-    if (!activeVideo) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setActiveVideo(null);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [activeVideo]);
 
   const copyHandle = async () => {
     try {
@@ -403,44 +392,16 @@ export default function TikTokLive() {
                     key={v.id}
                     className="group flex w-[220px] shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-edge bg-ink/60 transition-all hover:-translate-y-1 hover:border-ice/45 hover:shadow-[0_14px_34px_rgba(37,244,238,0.12)] sm:w-[240px]"
                   >
-                    <a
-                      href={v.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={`Watch on TikTok: ${v.desc}`}
-                      className="relative aspect-[9/13] w-full overflow-hidden bg-coal text-left"
-                    >
-                      <img
-                        src={v.cover || "/images/abubakar-hero.jpg"}
-                        alt={v.desc}
-                        referrerPolicy="no-referrer"
+                    <div className="relative aspect-[9/13] w-full overflow-hidden bg-black">
+                      <iframe
+                        src={v.embedUrl || `https://www.tiktok.com/embed/v2/${v.id}`}
+                        title={v.desc || `TikTok video by ${profile.nickname}`}
                         loading="lazy"
-                        onError={(e) => {
-                          e.currentTarget.src = "/images/abubakar-hero.jpg";
-                        }}
-                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        className="absolute inset-0 h-full w-full border-0"
+                        allow="autoplay; encrypted-media; fullscreen; picture-in-picture; web-share"
+                        allowFullScreen
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/15 to-transparent" />
-
-                      <div className="absolute left-2.5 top-2.5 flex items-center gap-1 rounded-full bg-black/65 px-2.5 py-1 text-[10px] font-bold text-white backdrop-blur-sm">
-                        <EyeIcon className="h-3 w-3 text-ice" />
-                        {formatCount(v.views)}
-                      </div>
-
-                      {v.duration > 0 && (
-                        <span className="absolute right-2.5 top-2.5 rounded-full bg-black/65 px-2 py-0.5 font-mono text-[10px] font-semibold text-white/90 backdrop-blur-sm">
-                          {formatDuration(v.duration)}
-                        </span>
-                      )}
-
-                      <span className="absolute left-1/2 top-1/2 grid h-12 w-12 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-tik/90 text-white shadow-[0_0_24px_rgba(254,44,85,0.65)] transition-transform group-hover:scale-110">
-                        <PlayIcon className="ml-0.5 h-5 w-5" />
-                      </span>
-
-                      <p className="absolute bottom-2.5 left-3 right-3 line-clamp-2 text-xs font-medium leading-snug text-white">
-                        {v.desc}
-                      </p>
-                    </a>
+                    </div>
 
                     <div className="flex items-center justify-between gap-2 px-3 py-2.5 text-[11px] font-semibold text-fog">
                       <span className="inline-flex items-center gap-1 text-tik">
@@ -515,70 +476,6 @@ export default function TikTokLive() {
         </div>
       </div>
 
-      {/* ——— Original TikTok Video Player Modal ——— */}
-      {activeVideo && (
-        <div
-          className="fixed inset-0 z-[110] flex items-center justify-center bg-black/80 p-4 backdrop-blur-md"
-          onClick={() => setActiveVideo(null)}
-          role="dialog"
-          aria-modal="true"
-          aria-label={activeVideo.desc}
-        >
-          <div
-            className="relative flex w-full max-w-md flex-col overflow-hidden rounded-3xl border border-edge bg-panel shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between border-b border-edge px-4 py-3">
-              <div className="min-w-0 pr-3">
-                <p className="truncate font-display text-sm font-bold text-cream">
-                  {profile.nickname} <span className="font-mono text-xs text-ice">@{profile.uniqueId}</span>
-                </p>
-                <p className="truncate text-xs text-fog">{activeVideo.desc}</p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setActiveVideo(null)}
-                aria-label="Close video player"
-                className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-edge bg-ink text-fog hover:border-tik hover:text-white"
-              >
-                <XIcon className="h-4 w-4" />
-              </button>
-            </div>
-
-            <div className="aspect-[9/16] max-h-[72vh] w-full bg-black">
-              <iframe
-                src={activeVideo.embedUrl}
-                title={activeVideo.desc}
-                className="h-full w-full border-0"
-                allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
-                allowFullScreen
-              />
-            </div>
-
-            <div className="flex items-center justify-between gap-3 border-t border-edge bg-ink/70 px-4 py-3 text-xs font-semibold text-fog">
-              <div className="flex items-center gap-3">
-                <span className="inline-flex items-center gap-1 text-tik">
-                  <HeartIcon className="h-4 w-4" filled /> {formatCount(activeVideo.likes)}
-                </span>
-                <span className="inline-flex items-center gap-1 text-ice">
-                  <CommentIcon className="h-4 w-4" /> {formatCount(activeVideo.comments)}
-                </span>
-                <span className="inline-flex items-center gap-1 text-volt">
-                  <ShareIcon className="h-4 w-4" /> {formatCount(activeVideo.shares)}
-                </span>
-              </div>
-              <a
-                href={activeVideo.url}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1 rounded-lg bg-tik px-3 py-1.5 font-bold text-white"
-              >
-                Watch on TikTok <ArrowUpRight className="h-3.5 w-3.5" />
-              </a>
-            </div>
-          </div>
-        </div>
-      )}
     </section>
   );
 }
