@@ -1,12 +1,21 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { HANDLE, SOCIALS } from "../data";
+import { toast } from "../hooks";
+import {
+  ArrowUpRight,
+  CheckIcon,
+  CommentIcon,
+  CopyIcon,
+  EyeIcon,
+  HeartIcon,
+  PlayIcon,
+  ShareIcon,
+  TikTokIcon,
+  VerifiedIcon,
+  XIcon,
+} from "./Icons";
 
-import { formatCount } from "../utils/validation";
-import { ArrowUpRight, CheckIcon, CopyIcon, TikTokIcon, VerifiedIcon } from "./Icons";
-
-const HANDLE = "funnyvelog607";
-const TIKTOK_URL = `https://www.tiktok.com/@${HANDLE}`;
-
-interface Profile {
+interface TikTokProfile {
   uniqueId: string;
   nickname: string;
   avatar: string;
@@ -16,28 +25,185 @@ interface Profile {
   followers: number;
   likes: number;
   videos: number;
+  profileUrl: string;
 }
 
-const DEFAULT_PROFILE: Profile = {
-  uniqueId: HANDLE,
+interface TikTokVideo {
+  id: string;
+  desc: string;
+  cover: string;
+  createTime: number;
+  views: number;
+  likes: number;
+  comments: number;
+  shares: number;
+  saves: number;
+  duration: number;
+  url: string;
+  embedUrl: string;
+}
+
+interface TikTokApiResponse {
+  ok: boolean;
+  source: "live" | "oembed" | "fallback";
+  fetchedAt: string;
+  profile: TikTokProfile;
+  videos: TikTokVideo[];
+}
+
+const DEFAULT_PROFILE: TikTokProfile = {
+  uniqueId: "funnyvelog607",
   nickname: "Mahar Abubakar",
-  avatar: "/images/abubakar-hero.jpg",
-  bio: "funny 🤣😆 videos",
+  avatar: "/images/tiktok-avatar.jpg",
+  bio: "funny 🤣😆 videos · Punjab, Pakistan",
   verified: false,
   following: 0,
   followers: 0,
   likes: 0,
   videos: 0,
+  profileUrl: SOCIALS.tiktok,
 };
 
-/* ── Official TikTok Creator Embed (renders blockquote as JSX so embed.js finds it) ── */
-function TikTokCreatorEmbed({ profile }: { profile: Profile }) {
-  const embedRef = useRef<HTMLDivElement>(null);
+function formatCount(n: number): string {
+  if (!n || n <= 0) return "—";
+  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1).replace(/\.0$/, "")}M`;
+  if (n >= 1_000) return `${(n / 1_000).toFixed(1).replace(/\.0$/, "")}K`;
+  return String(n);
+}
+
+function formatDuration(sec: number): string {
+  if (!sec || sec <= 0) return "";
+  const m = Math.floor(sec / 60);
+  const s = Math.floor(sec % 60);
+  return `${m}:${String(s).padStart(2, "0")}`;
+}
+
+export default function TikTokLive() {
+  const [copied, setCopied] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [source, setSource] = useState<TikTokApiResponse["source"]>("fallback");
+  const [profile, setProfile] = useState<TikTokProfile>(DEFAULT_PROFILE);
+  const [videos, setVideos] = useState<TikTokVideo[]>([]);
+  const [tab, setTab] = useState<"videos" | "embed">("videos");
+  const [activeVideo, setActiveVideo] = useState<TikTokVideo | null>(null);
+
+  const fetchTikTokData = useCallback(async (fresh = false, silent = false) => {
+    if (fresh) setRefreshing(true);
+    else setLoading(true);
+
+    try {
+      const res = await fetch(fresh ? "/api/tiktok?fresh=1" : "/api/tiktok", {
+        headers: { Accept: "application/json" },
+      });
+      const contentType = res.headers.get("content-type") || "";
+      if (res.ok && contentType.includes("application/json")) {
+        const data = (await res.json()) as TikTokApiResponse;
+        if (data?.profile) {
+          setProfile({
+            ...DEFAULT_PROFILE,
+            ...data.profile,
+            avatar: data.profile.avatar || DEFAULT_PROFILE.avatar,
+          });
+        }
+        if (Array.isArray(data?.videos)) {
+          setVideos(data.videos);
+          if (data.videos.length === 0) {
+            setTab("embed");
+          } else {
+            setTab("videos");
+          }
+        }
+        if (data?.source) setSource(data.source);
+        if (fresh && !silent) {
+          toast(
+            data?.source === "live"
+              ? "TikTok profile & videos synced!"
+              : "Official TikTok profile ready."
+          );
+        }
+      } else {
+        setTab("embed");
+      }
+    } catch {
+      setTab("embed");
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
+  }, []);
 
   useEffect(() => {
-    // Remove any stale embed.js and reinject fresh every time creator changes
-    document.querySelectorAll('script[src*="tiktok.com/embed.js"]').forEach((s) => s.remove());
+    void fetchTikTokData(false);
+    const interval = window.setInterval(() => {
+      void fetchTikTokData(true, true);
+    }, 10 * 60 * 1000);
+    return () => window.clearInterval(interval);
+  }, [fetchTikTokData]);
 
+  // Inject dynamic VideoObject JSON-LD for Google Search when live videos load
+  useEffect(() => {
+    const id = "tiktok-videos-jsonld";
+    const existing = document.getElementById(id);
+    if (existing) existing.remove();
+    if (videos.length === 0) return;
+
+    const script = document.createElement("script");
+    script.id = id;
+    script.type = "application/ld+json";
+    script.text = JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "ItemList",
+      name: `${profile.nickname} (@${profile.uniqueId}) TikTok Videos`,
+      itemListElement: videos.map((v, idx) => ({
+        "@type": "ListItem",
+        position: idx + 1,
+        item: {
+          "@type": "VideoObject",
+          name: v.desc.slice(0, 110) || `${profile.nickname} TikTok Video`,
+          description: v.desc || `Watch funny TikTok video by ${profile.nickname} (@${profile.uniqueId})`,
+          thumbnailUrl: v.cover || "https://mahar-abubakar.vercel.app/images/abubakar-hero.jpg",
+          uploadDate: v.createTime
+            ? new Date(v.createTime * 1000).toISOString()
+            : new Date().toISOString(),
+          contentUrl: v.url,
+          embedUrl: v.embedUrl,
+          author: {
+            "@type": "Person",
+            name: profile.nickname,
+            url: profile.profileUrl,
+          },
+          interactionStatistic: [
+            {
+              "@type": "InteractionCounter",
+              interactionType: { "@type": "WatchAction" },
+              userInteractionCount: v.views,
+            },
+            {
+              "@type": "InteractionCounter",
+              interactionType: { "@type": "LikeAction" },
+              userInteractionCount: v.likes,
+            },
+            {
+              "@type": "InteractionCounter",
+              interactionType: { "@type": "CommentAction" },
+              userInteractionCount: v.comments,
+            },
+          ],
+        },
+      })),
+    });
+    document.head.appendChild(script);
+    return () => {
+      script.remove();
+    };
+  }, [videos, profile]);
+
+  // Load & re-hydrate TikTok official embed script when Embed tab is visible
+  useEffect(() => {
+    if (tab !== "embed") return;
+    const existing = document.querySelector('script[src="https://www.tiktok.com/embed.js"]');
+    if (existing) existing.remove();
     const script = document.createElement("script");
     script.src = "https://www.tiktok.com/embed.js";
     script.async = true;
@@ -45,232 +211,372 @@ function TikTokCreatorEmbed({ profile }: { profile: Profile }) {
       const w = window as unknown as {
         tiktokEmbed?: { lib?: { render?: (els?: Element[]) => void } };
       };
-      const bq = embedRef.current?.querySelector(".tiktok-embed");
-      if (bq) {
-        setTimeout(() => w.tiktokEmbed?.lib?.render?.([bq]), 300);
-      } else {
-        setTimeout(() => w.tiktokEmbed?.lib?.render?.(), 300);
-      }
+      w.tiktokEmbed?.lib?.render?.();
     };
     document.body.appendChild(script);
+    return () => {
+      script.remove();
+    };
+  }, [tab]);
 
-    return () => { script.remove(); };
-  }, []);
-
-  return (
-    <div ref={embedRef} className="flex min-h-[500px] w-full flex-col overflow-x-auto">
-      {/* blockquote must be JSX (not created via JS) so embed.js detects it on page scan */}
-      <blockquote
-        className="tiktok-embed"
-        cite={TIKTOK_URL}
-        data-unique-id={HANDLE}
-        data-embed-type="creator"
-        style={{ maxWidth: "100%", minWidth: "288px", width: "100%", margin: "0 auto" }}
-      >
-        {/* Fallback shown until embed.js replaces it */}
-        <section className="flex flex-col items-center justify-center gap-4 py-16 text-center">
-          <img
-            src={profile.avatar}
-            alt={profile.nickname}
-            className="h-20 w-20 rounded-full border-2 border-gold/40 object-cover"
-            onError={(e) => { e.currentTarget.style.display = "none"; }}
-          />
-          <div>
-            <p className="font-display text-lg font-bold text-cream">{profile.nickname}</p>
-            <p className="mt-1 font-mono text-xs text-gold">@{HANDLE}</p>
-          </div>
-          <p className="text-sm text-fog">TikTok videos load hua rahe hain…</p>
-          <a
-            href={TIKTOK_URL}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-2 rounded-xl bg-tik px-5 py-2.5 text-sm font-bold text-white"
-          >
-            <TikTokIcon className="h-4 w-4" /> Open @{HANDLE} on TikTok
-          </a>
-        </section>
-      </blockquote>
-    </div>
-  );
-}
-
-export default function TikTokLive() {
-  const [profile, setProfile] = useState<Profile>(DEFAULT_PROFILE);
-  const [source, setSource] = useState<"live" | "oembed" | "fallback">("fallback");
-  const [loading, setLoading] = useState(false);
-  const [copied, setCopied] = useState(false);
-
-  const fetchProfile = useCallback(async (fresh = false) => {
-    setLoading(true);
-    try {
-      const qs = new URLSearchParams({ handle: HANDLE });
-      if (fresh) qs.set("fresh", "1");
-      const res = await fetch(`/api/tiktok?${qs}`, { headers: { Accept: "application/json" } });
-      const ct = res.headers.get("content-type") || "";
-      if (!res.ok || !ct.includes("application/json")) throw new Error("unavailable");
-      const data = await res.json();
-      if (data?.profile?.uniqueId) {
-        setProfile({ ...DEFAULT_PROFILE, ...data.profile });
-        setSource(data.source ?? "fallback");
-      }
-    } catch {
-      // Keep default profile — embed still works
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => { void fetchProfile(); }, [fetchProfile]);
+  // Close video modal on Escape
+  useEffect(() => {
+    if (!activeVideo) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setActiveVideo(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [activeVideo]);
 
   const copyHandle = async () => {
     try {
-      await navigator.clipboard.writeText(`@${HANDLE}`);
+      await navigator.clipboard.writeText(HANDLE);
       setCopied(true);
-      setTimeout(() => setCopied(false), 1800);
-    } catch { /* ignore */ }
+      toast("TikTok handle copied!");
+      window.setTimeout(() => setCopied(false), 1800);
+    } catch {
+      toast(HANDLE);
+    }
   };
 
   return (
-    <section id="live" className="relative border-t border-edge bg-coal/35 py-20 sm:py-24">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <section id="live" className="relative overflow-hidden border-t border-edge py-20 sm:py-24 lg:py-28">
+      <div className="pointer-events-none absolute -left-40 top-16 h-[420px] w-[420px] rounded-full bg-ice/10 blur-[130px]" />
+      <div className="pointer-events-none absolute -right-40 bottom-10 h-[420px] w-[420px] rounded-full bg-tik/10 blur-[130px]" />
 
-        {/* Header */}
+      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
-          <p
-            data-reveal
-            className="inline-flex items-center gap-2 rounded-full border border-gold/35 bg-gold/10 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.24em] text-gold"
-          >
-            <TikTokIcon className="h-3.5 w-3.5" /> Official TikTok Feed
+          <p data-reveal className="inline-flex items-center gap-2 rounded-full border border-tik/35 bg-tik/10 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.25em] text-tik">
+            <TikTokIcon className="h-3.5 w-3.5" /> Official TikTok Profile & Videos
           </p>
-          <h2
-            data-reveal
-            className="mt-4 font-display text-4xl font-bold tracking-tight text-cream sm:text-5xl"
-          >
-            Live Profiles &amp;{" "}
-            <span className="italic grad-text">Original Videos</span>
+          <h2 data-reveal className="mt-4 font-display text-4xl font-black tracking-tight text-cream sm:text-5xl">
+            Asli profile, <span className="grad-text">original videos.</span>
           </h2>
-          <p data-reveal className="mt-3 text-base leading-relaxed text-fog">
-            Watch verified TikTok videos from Mahar Abubakar (@{HANDLE}) directly below.
+          <p data-reveal className="mt-4 text-base leading-relaxed text-fog sm:text-lg">
+            {profile.nickname} ({HANDLE}) ki original TikTok ID, DP, followers, following, likes aur latest funny videos directly official TikTok source se.
           </p>
         </div>
 
-        {/* Two-panel layout */}
-        <div className="mx-auto mt-12 grid max-w-7xl gap-6 lg:grid-cols-[300px_minmax(0,1fr)]">
-
-          {/* ── Left: Profile Card ── */}
-          <aside className="h-fit rounded-3xl border border-edge bg-panel p-6 shadow-lg">
-            {/* Live badge + sync */}
+        <div className="mx-auto mt-12 grid max-w-6xl gap-6 lg:grid-cols-[330px_minmax(0,1fr)]">
+          {/* ——— VIP Original TikTok Profile Card ——— */}
+          <aside data-reveal className="h-fit rounded-3xl border border-edge bg-panel/85 p-6 shadow-2xl sm:p-7">
             <div className="flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-mint/35 bg-mint/10 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-mint">
-                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-mint" />
-                {source === "live" ? "Live Sync" : "Official Profile"}
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-mint/30 bg-mint/10 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-mint">
+                <span className="h-1.5 w-1.5 rounded-full bg-mint animate-pulse" />
+                {source === "live" ? "Live TikTok Sync" : "Official Profile"}
               </span>
               <button
                 type="button"
-                onClick={() => fetchProfile(true)}
-                disabled={loading}
-                className="rounded-lg border border-edge bg-ink/50 px-2.5 py-1 text-[11px] font-semibold text-fog transition-colors hover:border-gold/50 hover:text-gold disabled:opacity-50"
+                onClick={() => fetchTikTokData(true)}
+                disabled={refreshing}
+                className="rounded-lg border border-edge bg-ink/60 px-2.5 py-1 text-[11px] font-semibold text-fog transition-colors hover:border-ice/50 hover:text-ice disabled:opacity-50"
+                title="Refresh live TikTok stats & videos"
               >
-                {loading ? "Syncing…" : "↻ Sync"}
+                {refreshing ? "Syncing..." : "↻ Sync"}
               </button>
             </div>
 
-            {/* Avatar + name */}
             <div className="mt-5 flex items-center gap-4">
-              <img
-                src={profile.avatar}
-                alt={profile.nickname}
-                referrerPolicy="no-referrer"
-                onError={(e) => { e.currentTarget.src = "/images/abubakar-hero.jpg"; }}
-                className="h-20 w-20 shrink-0 rounded-2xl border border-gold/35 object-cover shadow-md"
-              />
+              <div className="relative shrink-0">
+                <span className="absolute -inset-1 rounded-2xl bg-gradient-to-br from-ice via-grape to-tik opacity-75 blur-[3px]" />
+                <img
+                  key={profile.avatar}
+                  src={profile.avatar}
+                  alt={`${profile.nickname} (@${profile.uniqueId}) TikTok DP`}
+                  referrerPolicy="no-referrer"
+                  onError={(e) => {
+                    const img = e.currentTarget;
+                    if (!img.src.endsWith("/images/tiktok-avatar.jpg")) {
+                      img.src = "/images/tiktok-avatar.jpg";
+                    } else if (!img.src.endsWith("/images/abubakar-hero.jpg")) {
+                      img.src = "/images/abubakar-hero.jpg";
+                    }
+                  }}
+                  className="relative h-20 w-20 rounded-2xl border-2 border-ink object-cover shadow-lg"
+                />
+              </div>
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5">
-                  <h3 className="truncate font-display text-xl font-bold text-cream">
+                  <h3 className="truncate font-display text-lg font-extrabold text-cream">
                     {profile.nickname}
                   </h3>
                   {profile.verified && <VerifiedIcon className="h-4 w-4 shrink-0" />}
                 </div>
-                <p className="mt-0.5 truncate font-mono text-xs text-gold">@{HANDLE}</p>
-                <p className="mt-1 text-xs text-fog">Punjab, Pakistan</p>
+                <p className="mt-0.5 truncate font-mono text-xs text-ice">@{profile.uniqueId}</p>
+                <p className="mt-1 text-xs text-fog">TikTok Star · Punjab, Pakistan</p>
               </div>
             </div>
 
-            {/* Bio */}
             {profile.bio && (
-              <p className="mt-4 rounded-2xl border border-edge bg-ink/40 px-3.5 py-2.5 text-xs leading-relaxed text-fog">
+              <p className="mt-4 rounded-2xl border border-edge/80 bg-ink/45 px-3.5 py-2.5 text-xs leading-relaxed text-fog">
                 {profile.bio}
               </p>
             )}
 
-            {/* Stats grid */}
+            {/* Following / Followers / Likes / Videos Grid */}
             <div className="mt-5 grid grid-cols-2 gap-2.5">
-              {[
-                { label: "Following", val: formatCount(profile.following) },
-                { label: "Followers", val: formatCount(profile.followers) },
-                { label: "Likes",     val: formatCount(profile.likes) },
-                { label: "Videos",    val: formatCount(profile.videos) },
-              ].map((s) => (
-                <div key={s.label} className="rounded-2xl border border-edge bg-ink/40 p-3 text-center">
-                  <p className="font-display text-xl font-bold text-cream">
-                    {loading ? "…" : s.val}
-                  </p>
-                  <p className="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-fog">
-                    {s.label}
-                  </p>
-                </div>
-              ))}
+              <div className="rounded-2xl border border-edge bg-ink/55 p-3 text-center">
+                <p className="font-display text-lg font-black text-cream">
+                  {loading ? "..." : formatCount(profile.following)}
+                </p>
+                <p className="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-fog">Following</p>
+              </div>
+              <div className="rounded-2xl border border-edge bg-ink/55 p-3 text-center">
+                <p className="font-display text-lg font-black text-ice">
+                  {loading ? "..." : formatCount(profile.followers)}
+                </p>
+                <p className="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-fog">Followers</p>
+              </div>
+              <div className="rounded-2xl border border-edge bg-ink/55 p-3 text-center">
+                <p className="font-display text-lg font-black text-tik">
+                  {loading ? "..." : formatCount(profile.likes)}
+                </p>
+                <p className="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-fog">Likes</p>
+              </div>
+              <div className="rounded-2xl border border-edge bg-ink/55 p-3 text-center">
+                <p className="font-display text-lg font-black text-volt">
+                  {loading ? "..." : formatCount(profile.videos || videos.length)}
+                </p>
+                <p className="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-fog">Videos</p>
+              </div>
             </div>
 
-            {/* Buttons */}
             <a
-              href={TIKTOK_URL}
+              href={profile.profileUrl}
               target="_blank"
               rel="noreferrer"
-              className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-tik py-3 text-sm font-bold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:opacity-95"
+              className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-tik py-3.5 font-display text-sm font-bold text-white shadow-[0_6px_24px_rgba(254,44,85,0.35)] transition-all hover:-translate-y-0.5"
             >
-              <TikTokIcon className="h-4 w-4" /> Open TikTok Profile{" "}
-              <ArrowUpRight className="h-4 w-4" />
+              <TikTokIcon className="h-4 w-4" /> Open TikTok Profile <ArrowUpRight className="h-4 w-4" />
             </a>
             <button
               type="button"
               onClick={copyHandle}
-              className="mt-2.5 flex w-full items-center justify-center gap-2 rounded-xl border border-edge bg-ink/40 py-2.5 text-xs font-bold text-fog transition-colors hover:border-gold/50 hover:text-gold"
+              className="mt-2.5 flex w-full items-center justify-center gap-2 rounded-xl border border-edge bg-ink/60 py-3 text-[13px] font-bold text-fog transition-colors hover:border-ice/50 hover:text-ice"
             >
-              {copied ? (
-                <CheckIcon className="h-4 w-4 text-mint" />
-              ) : (
-                <CopyIcon className="h-4 w-4" />
-              )}
-              {copied ? "Copied!" : `Copy @${HANDLE}`}
+              {copied ? <CheckIcon className="h-4 w-4 text-mint" /> : <CopyIcon className="h-4 w-4" />}
+              {copied ? "Copied!" : "Copy handle"}
             </button>
           </aside>
 
-          {/* ── Right: Official TikTok Creator Embed ── */}
-          <div className="min-w-0 overflow-hidden rounded-3xl border border-edge bg-panel p-4 shadow-lg sm:p-6">
-            <div className="mb-4 flex items-center justify-between gap-3 border-b border-edge pb-4">
+          {/* ——— Right Panel: Original TikTok Videos + Official Embed ——— */}
+          <div data-reveal className="min-h-[560px] overflow-hidden rounded-3xl border border-edge bg-panel/75 p-4 shadow-[0_24px_80px_rgba(0,0,0,0.35)] sm:p-6">
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-edge pb-4">
               <div>
-                <h3 className="font-display text-lg font-bold text-cream">Original TikTok Feed</h3>
+                <p className="font-display text-base font-bold text-cream">Original TikTok Feed</p>
                 <p className="mt-0.5 text-xs text-fog">
-                  Public funny videos &amp; engagement from @{HANDLE}
+                  Public funny videos &amp; engagement from @{profile.uniqueId}
                 </p>
               </div>
-              <a
-                href={TIKTOK_URL}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-tik px-4 py-2 text-xs font-bold text-white hover:opacity-90"
-              >
-                <TikTokIcon className="h-3.5 w-3.5" /> TikTok{" "}
-                <ArrowUpRight className="h-3 w-3" />
-              </a>
+
+              <div className="flex items-center gap-1.5 rounded-xl border border-edge bg-ink/70 p-1">
+                <button
+                  type="button"
+                  onClick={() => setTab("videos")}
+                  className={`rounded-lg px-3 py-1.5 text-xs font-bold transition-all ${
+                    tab === "videos"
+                      ? "bg-tik text-white shadow-sm"
+                      : "text-fog hover:text-cream"
+                  }`}
+                >
+                  Videos ({videos.length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setTab("embed")}
+                  className={`rounded-lg px-3 py-1.5 text-xs font-bold transition-all ${
+                    tab === "embed"
+                      ? "bg-ice text-ink shadow-sm"
+                      : "text-fog hover:text-cream"
+                  }`}
+                >
+                  Official Embed
+                </button>
+              </div>
             </div>
 
-            {/* The actual TikTok creator embed widget */}
-            <TikTokCreatorEmbed profile={profile} />
+            {tab === "videos" && videos.length > 0 ? (
+              <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-4">
+                {videos.map((v) => (
+                  <article
+                    key={v.id}
+                    className="group flex w-[220px] shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-edge bg-ink/60 transition-all hover:-translate-y-1 hover:border-ice/45 hover:shadow-[0_14px_34px_rgba(37,244,238,0.12)] sm:w-[240px]"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setActiveVideo(v)}
+                      className="relative aspect-[9/13] w-full overflow-hidden bg-coal text-left"
+                    >
+                      <img
+                        src={v.cover || "/images/abubakar-hero.jpg"}
+                        alt={v.desc}
+                        referrerPolicy="no-referrer"
+                        loading="lazy"
+                        onError={(e) => {
+                          e.currentTarget.src = "/images/abubakar-hero.jpg";
+                        }}
+                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/15 to-transparent" />
+
+                      <div className="absolute left-2.5 top-2.5 flex items-center gap-1 rounded-full bg-black/65 px-2.5 py-1 text-[10px] font-bold text-white backdrop-blur-sm">
+                        <EyeIcon className="h-3 w-3 text-ice" />
+                        {formatCount(v.views)}
+                      </div>
+
+                      {v.duration > 0 && (
+                        <span className="absolute right-2.5 top-2.5 rounded-full bg-black/65 px-2 py-0.5 font-mono text-[10px] font-semibold text-white/90 backdrop-blur-sm">
+                          {formatDuration(v.duration)}
+                        </span>
+                      )}
+
+                      <span className="absolute left-1/2 top-1/2 grid h-12 w-12 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-tik/90 text-white shadow-[0_0_24px_rgba(254,44,85,0.65)] transition-transform group-hover:scale-110">
+                        <PlayIcon className="ml-0.5 h-5 w-5" />
+                      </span>
+
+                      <p className="absolute bottom-2.5 left-3 right-3 line-clamp-2 text-xs font-medium leading-snug text-white">
+                        {v.desc}
+                      </p>
+                    </button>
+
+                    <div className="flex items-center justify-between gap-2 px-3 py-2.5 text-[11px] font-semibold text-fog">
+                      <span className="inline-flex items-center gap-1 text-tik">
+                        <HeartIcon className="h-3.5 w-3.5" filled />
+                        {formatCount(v.likes)}
+                      </span>
+                      <span className="inline-flex items-center gap-1 text-ice">
+                        <CommentIcon className="h-3.5 w-3.5" />
+                        {formatCount(v.comments)}
+                      </span>
+                      <span className="inline-flex items-center gap-1 text-volt">
+                        <ShareIcon className="h-3.5 w-3.5" />
+                        {formatCount(v.shares)}
+                      </span>
+                      <a
+                        href={v.url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="ml-auto rounded-md border border-edge px-2 py-0.5 text-[10px] font-bold text-cream hover:border-ice hover:text-ice"
+                      >
+                        TikTok ↗
+                      </a>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            ) : (
+              <div className="flex min-h-[470px] flex-col items-center justify-center overflow-x-auto">
+                <blockquote
+                  className="tiktok-embed"
+                  cite={profile.profileUrl}
+                  data-unique-id={profile.uniqueId}
+                  data-embed-type="creator"
+                  style={{ maxWidth: "780px", minWidth: "288px", width: "100%", margin: "0 auto" }}
+                >
+                  <section className="flex flex-col items-center justify-center gap-4 px-4 py-10 text-center">
+                    <div className="relative">
+                      <span className="absolute -inset-1.5 rounded-full bg-gradient-to-br from-tik to-ice opacity-70 blur-sm" />
+                      <img
+                        src={profile.avatar}
+                        alt={profile.nickname}
+                        referrerPolicy="no-referrer"
+                        onError={(e) => {
+                          e.currentTarget.src = "/images/abubakar-hero.jpg";
+                        }}
+                        className="relative h-24 w-24 rounded-full border-[3px] border-ink object-cover shadow-xl"
+                      />
+                    </div>
+                    <div>
+                      <p className="font-display text-xl font-extrabold text-cream">{profile.nickname}</p>
+                      <p className="mt-0.5 font-mono text-sm text-ice">@{profile.uniqueId}</p>
+                      <p className="mt-1 text-xs text-fog">{profile.bio}</p>
+                    </div>
+                    <p className="max-w-xs text-xs leading-relaxed text-fog">
+                      {loading
+                        ? "TikTok profile aur videos load ho rahi hain..."
+                        : "Official TikTok creator feed aur latest funny videos dekhne ke liye TikTok par open karein."}
+                    </p>
+                    <a
+                      target="_blank"
+                      rel="noreferrer"
+                      href={profile.profileUrl}
+                      className="mt-1 inline-flex items-center gap-2 rounded-xl bg-tik px-6 py-3 font-display text-sm font-bold text-white shadow-[0_6px_28px_rgba(254,44,85,0.45)] transition-transform hover:-translate-y-0.5"
+                    >
+                      <TikTokIcon className="h-4 w-4" /> Open @{profile.uniqueId} on TikTok
+                    </a>
+                  </section>
+                </blockquote>
+              </div>
+            )}
           </div>
         </div>
       </div>
+
+      {/* ——— Original TikTok Video Player Modal ——— */}
+      {activeVideo && (
+        <div
+          className="fixed inset-0 z-[110] flex items-center justify-center bg-black/80 p-4 backdrop-blur-md"
+          onClick={() => setActiveVideo(null)}
+          role="dialog"
+          aria-modal="true"
+          aria-label={activeVideo.desc}
+        >
+          <div
+            className="relative flex w-full max-w-md flex-col overflow-hidden rounded-3xl border border-edge bg-panel shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between border-b border-edge px-4 py-3">
+              <div className="min-w-0 pr-3">
+                <p className="truncate font-display text-sm font-bold text-cream">
+                  {profile.nickname} <span className="font-mono text-xs text-ice">@{profile.uniqueId}</span>
+                </p>
+                <p className="truncate text-xs text-fog">{activeVideo.desc}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActiveVideo(null)}
+                aria-label="Close video player"
+                className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-edge bg-ink text-fog hover:border-tik hover:text-white"
+              >
+                <XIcon className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="aspect-[9/16] max-h-[72vh] w-full bg-black">
+              <iframe
+                src={activeVideo.embedUrl}
+                title={activeVideo.desc}
+                className="h-full w-full border-0"
+                allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
+                allowFullScreen
+              />
+            </div>
+
+            <div className="flex items-center justify-between gap-3 border-t border-edge bg-ink/70 px-4 py-3 text-xs font-semibold text-fog">
+              <div className="flex items-center gap-3">
+                <span className="inline-flex items-center gap-1 text-tik">
+                  <HeartIcon className="h-4 w-4" filled /> {formatCount(activeVideo.likes)}
+                </span>
+                <span className="inline-flex items-center gap-1 text-ice">
+                  <CommentIcon className="h-4 w-4" /> {formatCount(activeVideo.comments)}
+                </span>
+                <span className="inline-flex items-center gap-1 text-volt">
+                  <ShareIcon className="h-4 w-4" /> {formatCount(activeVideo.shares)}
+                </span>
+              </div>
+              <a
+                href={activeVideo.url}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1 rounded-lg bg-tik px-3 py-1.5 font-bold text-white"
+              >
+                Watch on TikTok <ArrowUpRight className="h-3.5 w-3.5" />
+              </a>
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 }
