@@ -261,6 +261,120 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
     // Fall through to oEmbed check
   }
 
+  if (videos.length === 0) {
+    try {
+      const embedRes = await fetch(`https://www.tiktok.com/embed/@${HANDLE}`, {
+        headers: {
+          "User-Agent":
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+          Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+          "Accept-Language": "en-US,en;q=0.9",
+        },
+      });
+
+      if (embedRes.ok) {
+        const embedHtml = await embedRes.text();
+        const universalEmbed = extractJsonBlock(embedHtml, "__UNIVERSAL_DATA_FOR_REHYDRATION__");
+        const nextEmbed = extractJsonBlock(embedHtml, "__NEXT_DATA__");
+        if (universalEmbed) {
+          const parsedEmbed = parseFromUniversalData(universalEmbed);
+          if (parsedEmbed.videos.length > 0) {
+            videos = parsedEmbed.videos.map((v) => ({
+              ...v,
+              cover: v.cover ? proxyTikTokImage(v.cover) : "",
+            }));
+          }
+        }
+
+        if (videos.length === 0 && nextEmbed) {
+          const videoList =
+            nextEmbed?.props?.pageProps?.videoList ||
+            nextEmbed?.props?.pageProps?.userInfo?.videoList;
+          if (Array.isArray(videoList) && videoList.length > 0) {
+            videos = videoList.slice(0, 12).map((item: any) => {
+              const id = String(item.id || item.videoId || "");
+              const rawCover = String(item.cover || item.originCover || item.video?.cover || "");
+              return {
+                id,
+                desc: String(item.desc || item.title || `Mahar Abubakar (@${HANDLE}) TikTok video`),
+                cover: rawCover ? proxyTikTokImage(rawCover) : "",
+                createTime: toNumber(item.createTime),
+                views: toNumber(item.stats?.playCount ?? item.playCount),
+                likes: toNumber(item.stats?.diggCount ?? item.diggCount),
+                comments: toNumber(item.stats?.commentCount ?? item.commentCount),
+                shares: toNumber(item.stats?.shareCount ?? item.shareCount),
+                saves: toNumber(item.stats?.collectCount ?? item.collectCount),
+                duration: toNumber(item.video?.duration ?? item.duration),
+                url: `https://www.tiktok.com/@${HANDLE}/video/${id}`,
+                embedUrl: `https://www.tiktok.com/embed/v2/${id}`,
+              };
+            }).filter((v) => Boolean(v.id));
+          }
+        }
+
+        if (videos.length === 0) {
+          const idMatches = new Set<string>();
+          const regex = new RegExp(`(?:/video/|embed/v2/|\"videoId\":\"|\"id\":\")(\\d{18,20})`, "g");
+          let m: RegExpExecArray | null;
+          while ((m = regex.exec(embedHtml)) !== null && idMatches.size < 9) {
+            if (m[1]) idMatches.add(m[1]);
+          }
+
+          if (idMatches.size > 0) {
+            const oembedResults = await Promise.all(
+              Array.from(idMatches).map(async (id) => {
+                const videoUrl = `https://www.tiktok.com/@${HANDLE}/video/${id}`;
+                try {
+                  const oe = await fetch(
+                    `https://www.tiktok.com/oembed?url=${encodeURIComponent(videoUrl)}`,
+                    { headers: { "User-Agent": "Mozilla/5.0" } }
+                  );
+                  if (oe.ok) {
+                    const data = (await oe.json()) as Record<string, any>;
+                    const rawThumb = String(data.thumbnail_url || "");
+                    return {
+                      id,
+                      desc: String(data.title || `Mahar Abubakar (@${HANDLE}) TikTok video`),
+                      cover: rawThumb ? proxyTikTokImage(rawThumb) : "",
+                      createTime: 0,
+                      views: 0,
+                      likes: 0,
+                      comments: 0,
+                      shares: 0,
+                      saves: 0,
+                      duration: 0,
+                      url: videoUrl,
+                      embedUrl: `https://www.tiktok.com/embed/v2/${id}`,
+                    } satisfies TikTokVideo;
+                  }
+                } catch {
+                  // Ignore individual oembed failure
+                }
+                return {
+                  id,
+                  desc: `Mahar Abubakar (@${HANDLE}) TikTok video`,
+                  cover: "",
+                  createTime: 0,
+                  views: 0,
+                  likes: 0,
+                  comments: 0,
+                  shares: 0,
+                  saves: 0,
+                  duration: 0,
+                  url: videoUrl,
+                  embedUrl: `https://www.tiktok.com/embed/v2/${id}`,
+                } satisfies TikTokVideo;
+              })
+            );
+            videos = oembedResults;
+          }
+        }
+      }
+    } catch {
+      // Ignore embed fallback errors
+    }
+  }
+
   if (source === "fallback" || videos.length === 0) {
     try {
       const [infoRes, postsRes] = await Promise.all([

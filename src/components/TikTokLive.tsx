@@ -462,47 +462,30 @@ export default function TikTokLive() {
                 ))}
               </div>
             ) : (
-              <div className="flex min-h-[470px] flex-col items-center justify-center overflow-x-auto">
-                <blockquote
-                  className="tiktok-embed"
-                  cite={profile.profileUrl}
-                  data-unique-id={profile.uniqueId}
-                  data-embed-type="creator"
-                  style={{ maxWidth: "780px", minWidth: "288px", width: "100%", margin: "0 auto" }}
-                >
-                  <section className="flex flex-col items-center justify-center gap-4 px-4 py-10 text-center">
-                    <div className="relative">
-                      <span className="absolute -inset-1.5 rounded-full bg-gradient-to-br from-tik to-ice opacity-70 blur-sm" />
-                      <img
-                        src={profile.avatar}
-                        alt={profile.nickname}
-                        referrerPolicy="no-referrer"
-                        onError={(e) => {
-                          e.currentTarget.src = "/images/abubakar-hero.jpg";
-                        }}
-                        className="relative h-24 w-24 rounded-full border-[3px] border-ink object-cover shadow-xl"
-                      />
-                    </div>
-                    <div>
-                      <p className="font-display text-xl font-extrabold text-cream">{profile.nickname}</p>
-                      <p className="mt-0.5 font-mono text-sm text-ice">@{profile.uniqueId}</p>
-                      <p className="mt-1 text-xs text-fog">{profile.bio}</p>
-                    </div>
-                    <p className="max-w-xs text-xs leading-relaxed text-fog">
-                      {loading
-                        ? "TikTok profile aur videos load ho rahi hain..."
-                        : "Official TikTok creator feed aur latest funny videos dekhne ke liye TikTok par open karein."}
-                    </p>
-                    <a
-                      target="_blank"
-                      rel="noreferrer"
-                      href={profile.profileUrl}
-                      className="mt-1 inline-flex items-center gap-2 rounded-xl bg-tik px-6 py-3 font-display text-sm font-bold text-white shadow-[0_6px_28px_rgba(254,44,85,0.45)] transition-transform hover:-translate-y-0.5"
-                    >
-                      <TikTokIcon className="h-4 w-4" /> Open @{profile.uniqueId} on TikTok
-                    </a>
-                  </section>
-                </blockquote>
+              <div className="flex flex-col items-center gap-4">
+                <div className="w-full overflow-hidden rounded-2xl border border-edge bg-white shadow-inner">
+                  <iframe
+                    src={`https://www.tiktok.com/embed/@${profile.uniqueId}`}
+                    title={`${profile.nickname} (@${profile.uniqueId}) Official TikTok Feed`}
+                    className="h-[520px] w-full border-0"
+                    allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
+                    allowFullScreen
+                    loading="lazy"
+                  />
+                </div>
+                <div className="flex flex-wrap items-center justify-between gap-3 w-full px-1 text-xs text-fog">
+                  <span>
+                    Official TikTok embed for <strong className="text-cream">@{profile.uniqueId}</strong>
+                  </span>
+                  <a
+                    target="_blank"
+                    rel="noreferrer"
+                    href={profile.profileUrl}
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-tik px-4 py-2 font-display text-xs font-bold text-white shadow-[0_4px_18px_rgba(254,44,85,0.35)] transition-transform hover:-translate-y-0.5"
+                  >
+                    <TikTokIcon className="h-3.5 w-3.5" /> Open @{profile.uniqueId} on TikTok
+                  </a>
+                </div>
               </div>
             )}
           </div>
