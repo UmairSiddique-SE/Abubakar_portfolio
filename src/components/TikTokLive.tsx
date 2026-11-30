@@ -403,9 +403,11 @@ export default function TikTokLive() {
                     key={v.id}
                     className="group flex w-[220px] shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-edge bg-ink/60 transition-all hover:-translate-y-1 hover:border-ice/45 hover:shadow-[0_14px_34px_rgba(37,244,238,0.12)] sm:w-[240px]"
                   >
-                    <button
-                      type="button"
-                      onClick={() => setActiveVideo(v)}
+                    <a
+                      href={v.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`Watch on TikTok: ${v.desc}`}
                       className="relative aspect-[9/13] w-full overflow-hidden bg-coal text-left"
                     >
                       <img
@@ -438,7 +440,7 @@ export default function TikTokLive() {
                       <p className="absolute bottom-2.5 left-3 right-3 line-clamp-2 text-xs font-medium leading-snug text-white">
                         {v.desc}
                       </p>
-                    </button>
+                    </a>
 
                     <div className="flex items-center justify-between gap-2 px-3 py-2.5 text-[11px] font-semibold text-fog">
                       <span className="inline-flex items-center gap-1 text-tik">
