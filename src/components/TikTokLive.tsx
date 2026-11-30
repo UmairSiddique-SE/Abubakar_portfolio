@@ -62,12 +62,9 @@ function defaultProfileFor(member: Member): TikTokProfile {
 }
 
 /* ─── Official TikTok Embed Widget ─── */
-function TikTokEmbedWidget({ uniqueId, profileUrl, nickname, avatar }: {
+function TikTokEmbedWidget({ uniqueId, profileUrl, nickname, avatar }: { uniqueId: string; profileUrl: string; nickname: string; avatar: string; }) {
 
-  profileUrl: string;
-  nickname: string;
-  avatar: string;
-}) {
+
   // Simple iframe embed for the creator's TikTok page.
   // Directly using the iframe avoids dependence on the external embed.js script,
   // which can be blocked in some environments.
@@ -93,10 +90,7 @@ function TikTokEmbedWidget({ uniqueId, profileUrl, nickname, avatar }: {
   );
 }
 
-  profileUrl: string;
-  nickname: string;
-  avatar: string;
-}) {
+
   const containerRef = useRef<HTMLDivElement>(null);
   const scriptLoadedRef = useRef(false);
 
