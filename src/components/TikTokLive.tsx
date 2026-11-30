@@ -6,13 +6,10 @@ import {
   CheckIcon,
   CommentIcon,
   CopyIcon,
-  EyeIcon,
   HeartIcon,
-  PlayIcon,
   ShareIcon,
   TikTokIcon,
   VerifiedIcon,
-  XIcon,
 } from "./Icons";
 
 interface TikTokProfile {
@@ -69,13 +66,6 @@ function formatCount(n: number): string {
   if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1).replace(/\.0$/, "")}M`;
   if (n >= 1_000) return `${(n / 1_000).toFixed(1).replace(/\.0$/, "")}K`;
   return String(n);
-}
-
-function formatDuration(sec: number): string {
-  if (!sec || sec <= 0) return "";
-  const m = Math.floor(sec / 60);
-  const s = Math.floor(sec % 60);
-  return `${m}:${String(s).padStart(2, "0")}`;
 }
 
 export default function TikTokLive() {
