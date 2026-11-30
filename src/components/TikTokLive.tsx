@@ -19,7 +19,7 @@ import {
 } from "./Icons";
 
 interface TikTokProfile {
-
+  uniqueId: string;
   nickname: string;
   avatar: string;
   bio: string;
@@ -62,46 +62,25 @@ function defaultProfileFor(member: Member): TikTokProfile {
 }
 
 /* ─── Official TikTok Embed Widget ─── */
-function TikTokEmbedWidget({ uniqueId, profileUrl, nickname, avatar }: { uniqueId: string; profileUrl: string; nickname: string; avatar: string; }) {
-
-
-  // Simple iframe embed for the creator's TikTok page.
-  // Directly using the iframe avoids dependence on the external embed.js script,
-  // which can be blocked in some environments.
-  const iframeSrc = `https://www.tiktok.com/embed/@${uniqueId}`;
-  return (
-    <div className="flex flex-col items-center justify-center space-y-4">
-      <iframe
-        src={iframeSrc}
-        title={`${nickname} official TikTok embed`}
-        className="w-full max-w-96 h-[500px] border-0 rounded-xl"
-        allow="autoplay; encrypted-media; picture-in-picture"
-        sandbox="allow-scripts allow-same-origin allow-popups"
-      />
-      <a
-        href={profileUrl}
-        target="_blank"
-        rel="noreferrer"
-        className="inline-flex items-center gap-2 rounded-xl bg-tik px-5 py-2.5 text-xs font-bold text-white"
-      >
-        <TikTokIcon className="h-4 w-4" /> Open @{uniqueId} on TikTok
-      </a>
-    </div>
-  );
-}
-
-
+function TikTokEmbedWidget({
+  uniqueId,
+  profileUrl,
+  nickname,
+  avatar,
+}: {
+  uniqueId: string;
+  profileUrl: string;
+  nickname: string;
+  avatar: string;
+}) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const scriptLoadedRef = useRef(false);
 
   useEffect(() => {
-    if (!containerRef.current) return;
     const container = containerRef.current;
+    if (!container) return;
 
-    // Clear previous embed content
     container.innerHTML = "";
 
-    // Create the blockquote element that TikTok embed.js will process
     const blockquote = document.createElement("blockquote");
     blockquote.className = "tiktok-embed";
     blockquote.setAttribute("cite", profileUrl);
@@ -112,83 +91,63 @@ function TikTokEmbedWidget({ uniqueId, profileUrl, nickname, avatar }: { uniqueI
     blockquote.style.width = "100%";
     blockquote.style.margin = "0 auto";
 
-    // Fallback content inside blockquote (shown until embed.js processes it)
-    const fallbackSection = document.createElement("section");
-    fallbackSection.style.cssText = "display:flex;flex-direction:column;align-items:center;gap:12px;padding:48px 16px;text-align:center;";
-    fallbackSection.innerHTML = `
-      <img src="${avatar}" alt="${nickname}" style="width:80px;height:80px;border-radius:50%;object-fit:cover;border:2px solid rgba(212,175,90,0.4);" onerror="this.style.display='none'" />
-      <p style="font-size:18px;font-weight:700;">${nickname}</p>
-      <p style="font-size:12px;opacity:0.7;">@${uniqueId}</p>
-      <p style="font-size:13px;opacity:0.6;">Loading TikTok videos...</p>
-      <a href="${profileUrl}" target="_blank" rel="noreferrer" style="display:inline-flex;align-items:center;gap:8px;background:#fe2c55;color:#fff;padding:10px 20px;border-radius:12px;text-decoration:none;font-size:13px;font-weight:700;">
-        ♪ Open @${uniqueId} on TikTok ↗
-      </a>
-    `;
-    blockquote.appendChild(fallbackSection);
+    const section = document.createElement("section");
+    section.style.cssText =
+      "display:flex;flex-direction:column;align-items:center;gap:12px;padding:36px 16px;text-align:center;";
+
+    const img = document.createElement("img");
+    img.src = avatar;
+    img.alt = nickname;
+    img.style.cssText =
+      "width:72px;height:72px;border-radius:50%;object-fit:cover;border:2px solid rgba(212,175,90,0.45);";
+    img.onerror = () => {
+      img.style.display = "none";
+    };
+
+    const nameEl = document.createElement("p");
+    nameEl.style.cssText = "font-size:18px;font-weight:700;";
+    nameEl.textContent = nickname;
+
+    const handleLink = document.createElement("a");
+    handleLink.href = `${profileUrl}${profileUrl.includes("?") ? "&" : "?"}refer=creator_embed`;
+    handleLink.target = "_blank";
+    handleLink.rel = "noreferrer";
+    handleLink.style.cssText =
+      "display:inline-flex;align-items:center;gap:8px;background:#fe2c55;color:#fff;padding:10px 20px;border-radius:12px;text-decoration:none;font-size:13px;font-weight:700;";
+    handleLink.textContent = `@${uniqueId} · Open on TikTok ↗`;
+
+    section.appendChild(img);
+    section.appendChild(nameEl);
+    section.appendChild(handleLink);
+    blockquote.appendChild(section);
     container.appendChild(blockquote);
 
-    // Load or re-trigger embed.js
-    const loadAndRender = () => {
+    // Re-inject embed.js cleanly so TikTok renders the horizontal scrollable 1-row creator widget
+    const existingScripts = document.querySelectorAll('script[src*="tiktok.com/embed.js"]');
+    existingScripts.forEach((s) => s.remove());
+
+    const script = document.createElement("script");
+    script.src = "https://www.tiktok.com/embed.js";
+    script.async = true;
+    script.onload = () => {
       const w = window as unknown as {
         tiktokEmbed?: { lib?: { render?: (els?: Element[]) => void } };
       };
-
-      if (w.tiktokEmbed?.lib?.render) {
-        // embed.js already loaded — just re-render
-        w.tiktokEmbed.lib.render([blockquote]);
-      } else if (!scriptLoadedRef.current) {
-        // First load: inject embed.js
-        scriptLoadedRef.current = true;
-        const existingScripts = document.querySelectorAll('script[src*="tiktok.com/embed.js"]');
-        existingScripts.forEach((s) => s.remove());
-
-        const script = document.createElement("script");
-        script.src = "https://www.tiktok.com/embed.js";
-        script.async = true;
-        script.onload = () => {
-          const w2 = window as unknown as {
-            tiktokEmbed?: { lib?: { render?: (els?: Element[]) => void } };
-          };
-          // Give embed.js a moment to initialize
-          setTimeout(() => {
-            w2.tiktokEmbed?.lib?.render?.([blockquote]);
-          }, 300);
-        };
-        document.body.appendChild(script);
-      } else {
-        // Script was loaded before but tiktokEmbed is not ready — re-inject
-        const existingScripts = document.querySelectorAll('script[src*="tiktok.com/embed.js"]');
-        existingScripts.forEach((s) => s.remove());
-        scriptLoadedRef.current = false;
-
-        const script = document.createElement("script");
-        script.src = "https://www.tiktok.com/embed.js";
-        script.async = true;
-        script.onload = () => {
-          scriptLoadedRef.current = true;
-          const w2 = window as unknown as {
-            tiktokEmbed?: { lib?: { render?: (els?: Element[]) => void } };
-          };
-          setTimeout(() => {
-            w2.tiktokEmbed?.lib?.render?.([blockquote]);
-          }, 300);
-        };
-        document.body.appendChild(script);
-      }
+      window.setTimeout(() => {
+        w.tiktokEmbed?.lib?.render?.([blockquote]);
+      }, 250);
     };
-
-    // Small delay to ensure DOM is ready
-    const timer = setTimeout(loadAndRender, 100);
+    document.body.appendChild(script);
 
     return () => {
-      clearTimeout(timer);
+      script.remove();
     };
   }, [uniqueId, profileUrl, nickname, avatar]);
 
   return (
     <div
       ref={containerRef}
-      className="flex min-h-[500px] flex-col items-center justify-center overflow-x-auto"
+      className="flex min-h-[460px] w-full flex-col items-center justify-center overflow-x-auto"
       aria-label={`${nickname} TikTok official embed`}
     />
   );
