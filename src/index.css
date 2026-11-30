@@ -1,12 +1,12 @@
 @import "tailwindcss";
 
-/* Midnight Dark Theme (default) — deep charcoal & midnight with champagne gold */
-@property --color-ink { syntax: "<color>"; inherits: true; initial-value: #09090d; }
-@property --color-coal { syntax: "<color>"; inherits: true; initial-value: #101017; }
-@property --color-panel { syntax: "<color>"; inherits: true; initial-value: #15151e; }
-@property --color-edge { syntax: "<color>"; inherits: true; initial-value: #272530; }
+/* Refined charcoal dark theme — softer than pure black, with champagne gold */
+@property --color-ink { syntax: "<color>"; inherits: true; initial-value: #17171c; }
+@property --color-coal { syntax: "<color>"; inherits: true; initial-value: #202027; }
+@property --color-panel { syntax: "<color>"; inherits: true; initial-value: #292932; }
+@property --color-edge { syntax: "<color>"; inherits: true; initial-value: #3a3943; }
 @property --color-cream { syntax: "<color>"; inherits: true; initial-value: #f5f0e8; }
-@property --color-fog { syntax: "<color>"; inherits: true; initial-value: #a8a299; }
+@property --color-fog { syntax: "<color>"; inherits: true; initial-value: #b7b0a6; }
 @property --color-gold { syntax: "<color>"; inherits: true; initial-value: #d4af5a; }
 @property --color-tik { syntax: "<color>"; inherits: true; initial-value: #e1305c; }
 @property --color-ice { syntax: "<color>"; inherits: true; initial-value: #5ec7be; }
@@ -19,12 +19,12 @@
   --font-body: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
   --font-urdu: "Noto Nastaliq Urdu", serif;
 
-  --color-ink: #09090d;
-  --color-coal: #101017;
-  --color-panel: #15151e;
-  --color-edge: #272530;
+  --color-ink: #17171c;
+  --color-coal: #202027;
+  --color-panel: #292932;
+  --color-edge: #3a3943;
   --color-cream: #f5f0e8;
-  --color-fog: #a8a299;
+  --color-fog: #b7b0a6;
   --color-gold: #d4af5a;
   --color-tik: #e1305c;
   --color-ice: #5ec7be;
@@ -86,7 +86,7 @@ body {
 }
 * { scrollbar-width: thin; scrollbar-color: color-mix(in oklab, var(--color-gold) 55%, var(--color-edge)) var(--color-ink); }
 
-::selection { background: var(--color-gold); color: #09090d; }
+::selection { background: var(--color-gold); color: #17171c; }
 :focus-visible { outline: 2px solid var(--color-gold); outline-offset: 2px; border-radius: 6px; }
 
 /* Subtle editorial gradient text */
@@ -135,7 +135,7 @@ body {
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* Luxury Light Theme — warm ivory, soft white, charcoal typography & champagne gold */
+/* Luxury Light Theme — intentionally unchanged */
 .light {
   color-scheme: light;
   --color-ink: #faf7f2;
