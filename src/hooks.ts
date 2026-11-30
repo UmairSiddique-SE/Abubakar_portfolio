@@ -126,7 +126,7 @@ export function useTheme() {
       /* private mode */
     }
     const meta = document.querySelector('meta[name="theme-color"]');
-    meta?.setAttribute("content", theme === "light" ? "#f5f3ec" : "#07070f");
+    meta?.setAttribute("content", theme === "light" ? "#faf7f2" : "#09090d");
   }, [theme]);
 
   const toggle = () => {

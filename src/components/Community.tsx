@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { SOCIALS, WHATSAPP_DISPLAY, WHATSAPP_URL } from "../data";
 import { toast } from "../hooks";
+import { validateCollabForm } from "../utils/validation";
 import {
   CheckIcon,
   CopyIcon,
@@ -11,209 +12,322 @@ import {
   TikTokIcon,
 } from "./Icons";
 
-/* ————————————————— COLLAB ————————————————— */
-
-const COLLAB_TYPES = ["Brand Deal", "Shoutout", "Event / Meetup", "Squad Application", "Kuch aur"];
+const COLLAB_TYPES = [
+  "Brand Deal",
+  "Shoutout",
+  "Event / Meetup",
+  "Squad Application",
+  "Other Inquiry",
+];
 
 export function Collab() {
-  const [form, setForm] = useState({ name: "", email: "", brand: "", type: COLLAB_TYPES[0], message: "" });
+  const [form, setForm] = useState({
+    name: "",
+    email: "",
+    brand: "",
+    type: COLLAB_TYPES[0],
+    message: "",
+    website: "", // honeypot anti-spam
+  });
   const [error, setError] = useState("");
   const [sending, setSending] = useState(false);
   const [done, setDone] = useState(false);
+  const [lastSubmitAt, setLastSubmitAt] = useState(0);
 
-  const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
-    setForm((f) => ({ ...f, [k]: e.target.value }));
+  const set =
+    (k: keyof typeof form) =>
+    (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
+      setForm((f) => ({ ...f, [k]: e.target.value }));
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (form.name.trim().length < 2) return setError("Apna naam likhein.");
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) return setError("Sahi email address likhein — reply wahin aayega.");
-    if (form.message.trim().length < 10) return setError("Proposal thora detail mein likhein (kam az kam 10 letters).");
+    const now = Date.now();
+    if (now - lastSubmitAt < 5000) {
+      setError("Please wait a few seconds before submitting again.");
+      return;
+    }
+
+    const validationError = validateCollabForm(form);
+    if (validationError) {
+      setError(validationError);
+      return;
+    }
+
     setError("");
     setSending(true);
+    setLastSubmitAt(now);
+
     const text = encodeURIComponent(
-      `*Mahar Abubakar — ${form.type}*\nName: ${form.name}\nContact: ${form.email}\nBrand: ${form.brand || "N/A"}\n\nProposal:\n${form.message}`
+      `*Mahar Abubakar — ${form.type}*\nName: ${form.name.trim()}\nEmail: ${form.email.trim()}\nBrand: ${form.brand.trim() || "N/A"}\n\nProposal:\n${form.message.trim()}`
     );
-    window.open(`${WHATSAPP_URL}?text=${text}`, "_blank", "noopener,noreferrer");
+
+    const popup = window.open(`${WHATSAPP_URL}?text=${text}`, "_blank", "noopener,noreferrer");
     window.setTimeout(() => {
       setSending(false);
+      if (!popup) {
+        setError("Pop-up blocked by browser. Please use the direct WhatsApp link below.");
+        return;
+      }
       setDone(true);
-      toast("WhatsApp par proposal ready hai 📲");
-    }, 400);
+      toast("WhatsApp proposal draft opened");
+    }, 350);
   };
 
   const copyWhatsApp = async () => {
     try {
       await navigator.clipboard.writeText(WHATSAPP_DISPLAY);
-      toast("WhatsApp number copied 📋");
+      toast("WhatsApp number copied");
     } catch {
       toast(WHATSAPP_DISPLAY);
     }
   };
 
   return (
-    <section id="collab" className="relative border-t border-edge bg-coal/50 py-24 lg:py-32">
-      <div className="pointer-events-none absolute -left-32 top-0 h-[400px] w-[400px] rounded-full bg-grape/10 blur-[130px]" />
-      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="overflow-hidden rounded-[2.5rem] border border-edge bg-gradient-to-br from-panel via-coal to-panel">
+    <section id="collab" className="border-t border-edge bg-coal/40 py-20 sm:py-24">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="overflow-hidden rounded-[2rem] border border-edge bg-panel shadow-xl">
           <div className="grid lg:grid-cols-2">
-            {/* left — pitch */}
-            <div className="relative p-8 sm:p-12">
-              <div className="pointer-events-none absolute -left-16 -top-16 h-56 w-56 rounded-full bg-tik/15 blur-[80px]" />
-              <p data-reveal className="text-[11px] font-bold uppercase tracking-[0.3em] text-mint">Collabs & Booking</p>
-              <h2 data-reveal className="mt-3 font-display text-4xl font-black leading-tight tracking-tight text-cream sm:text-5xl">
-                Brand ho?
-                <br />
-                <span className="grad-text">Viral karte hain.</span>
+            {/* Left — Editorial Pitch */}
+            <div className="p-8 sm:p-12">
+              <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-gold">
+                Community &amp; Collaboration
+              </p>
+              <h2 className="mt-3 font-display text-4xl font-bold leading-tight tracking-tight text-cream sm:text-5xl">
+                Partner with the <span className="italic grad-text">Mahar Squad</span>
               </h2>
-              <p data-reveal className="mt-5 max-w-md text-lg leading-relaxed text-fog">
-                Naya channel, bari energy — clean desi content aur squad-level production, day-one rates pe.
-                Early partner bano: <span className="font-semibold text-cream">jab feed barhegi, aapka brand saath barhega.</span>
+              <p className="mt-4 max-w-md text-base leading-relaxed text-fog">
+                For brand campaigns, shoutouts, event appearances, or creative collaborations in Punjab and beyond, reach out directly to our management team.
               </p>
 
-              <div data-reveal className="mt-8 space-y-4">
+              <div className="mt-8 space-y-4">
                 <button
+                  type="button"
                   onClick={copyWhatsApp}
-                  className="group flex w-full max-w-md items-center justify-between gap-3 rounded-2xl border border-edge bg-ink/60 px-5 py-4 text-left transition-colors hover:border-ice/50"
+                  className="group flex w-full max-w-md items-center justify-between gap-3 rounded-2xl border border-edge bg-ink/40 px-5 py-4 text-left transition-colors hover:border-gold/50"
                 >
                   <span>
-                    <span className="block text-[10px] font-bold uppercase tracking-widest text-fog">Business WhatsApp</span>
-                    <span className="font-mono text-sm text-cream">{WHATSAPP_DISPLAY}</span>
+                    <span className="block text-[10px] font-bold uppercase tracking-widest text-fog">
+                      Official Business WhatsApp
+                    </span>
+                    <span className="font-mono text-sm font-semibold text-cream">{WHATSAPP_DISPLAY}</span>
                   </span>
-                  <CopyIcon className="h-4 w-4 text-fog transition-colors group-hover:text-ice" />
+                  <CopyIcon className="h-4 w-4 text-fog transition-colors group-hover:text-gold" />
                 </button>
+
                 <div className="flex flex-wrap items-center gap-3">
                   {[
-                    { href: SOCIALS.tiktok, icon: TikTokIcon, label: "TikTok", hover: "hover:text-ice hover:border-ice/50" },
-                    { href: "#live", icon: PlayIcon, label: "Live feed", hover: "hover:text-tik hover:border-tik/50" },
-                    { href: WHATSAPP_URL, icon: MailIcon, label: "WhatsApp", hover: "hover:text-mint hover:border-mint/50" },
+                    { href: SOCIALS.tiktok, icon: TikTokIcon, label: "Official TikTok" },
+                    { href: "#live", icon: PlayIcon, label: "Squad Video Feed" },
+                    { href: WHATSAPP_URL, icon: MailIcon, label: "WhatsApp Chat" },
                   ].map((s) => (
                     <a
                       key={s.label}
                       href={s.href}
                       {...(s.href.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})}
                       aria-label={s.label}
-                      className={`grid h-12 w-12 place-items-center rounded-xl border border-edge bg-ink/60 text-fog transition-all hover:-translate-y-1 ${s.hover}`}
+                      className="grid h-11 w-11 place-items-center rounded-xl border border-edge bg-ink/40 text-fog transition-colors hover:border-gold/50 hover:text-gold"
                     >
                       <s.icon />
                     </a>
                   ))}
-                  <span className="rounded-full border border-mint/40 bg-mint/10 px-4 py-2 text-[11px] font-bold text-mint">
-                    ⚡ Reply within 48h
+                  <span className="rounded-full border border-mint/35 bg-mint/10 px-4 py-2 text-[11px] font-bold text-mint">
+                    Reply within 48h
                   </span>
                 </div>
               </div>
-
             </div>
 
-            {/* right — form */}
-            <div className="relative border-t border-edge bg-ink/40 p-8 sm:p-12 lg:border-l lg:border-t-0">
+            {/* Right — Validated Form */}
+            <div className="border-t border-edge bg-ink/25 p-8 sm:p-12 lg:border-l lg:border-t-0">
               {done ? (
-                <div className="flex h-full flex-col items-center justify-center py-16 text-center">
-                  <span className="grid h-20 w-20 animate-pop place-items-center rounded-full bg-mint/15 text-mint">
-                    <CheckIcon className="h-9 w-9" />
+                <div className="flex h-full flex-col items-center justify-center py-12 text-center">
+                  <span className="grid h-16 w-16 animate-pop place-items-center rounded-full bg-mint/15 text-mint">
+                    <CheckIcon className="h-8 w-8" />
                   </span>
-                  <h3 className="mt-6 font-display text-2xl font-extrabold text-cream">Ho gaya! 🎉</h3>
-                  <p className="mt-3 max-w-xs text-fog">
-                    WhatsApp par proposal message open ho gaya hai. Send kar dein — jaldi reply milega.
+                  <h3 className="mt-5 font-display text-2xl font-bold text-cream">
+                    WhatsApp Draft Ready
+                  </h3>
+                  <p className="mt-2 max-w-xs text-sm text-fog">
+                    Your proposal has been prepared in WhatsApp. Tap Send in WhatsApp to deliver it to our team.
                   </p>
                   <button
+                    type="button"
                     onClick={() => {
                       setDone(false);
-                      setForm({ name: "", email: "", brand: "", type: COLLAB_TYPES[0], message: "" });
+                      setForm({
+                        name: "",
+                        email: "",
+                        brand: "",
+                        type: COLLAB_TYPES[0],
+                        message: "",
+                        website: "",
+                      });
                     }}
-                    className="mt-8 rounded-xl border border-edge px-6 py-3 text-sm font-bold text-cream transition-colors hover:border-ice/60 hover:text-ice"
+                    className="mt-6 rounded-xl border border-edge px-6 py-2.5 text-xs font-bold text-cream hover:border-gold hover:text-gold"
                   >
-                    Send another
+                    Prepare another proposal
                   </button>
                 </div>
               ) : (
-                <form onSubmit={submit} className="space-y-4" data-reveal>
-                  <div className="grid gap-4 sm:grid-cols-2">
-                    <label className="block">
-                      <span className="mb-1.5 block text-[11px] font-bold uppercase tracking-widest text-fog">Naam *</span>
-                      <input value={form.name} onChange={set("name")} placeholder="Full name" className="w-full rounded-xl border border-edge bg-panel/80 px-4 py-3 text-sm text-cream placeholder:text-fog/50 focus:border-ice" />
-                    </label>
-                    <label className="block">
-                      <span className="mb-1.5 block text-[11px] font-bold uppercase tracking-widest text-fog">Email *</span>
-                      <input value={form.email} onChange={set("email")} type="email" placeholder="you@brand.com" className="w-full rounded-xl border border-edge bg-panel/80 px-4 py-3 text-sm text-cream placeholder:text-fog/50 focus:border-ice" />
+                <form onSubmit={submit} noValidate className="space-y-4">
+                  {/* Honeypot field */}
+                  <div className="hidden" aria-hidden="true">
+                    <label>
+                      Website
+                      <input
+                        type="text"
+                        tabIndex={-1}
+                        autoComplete="off"
+                        value={form.website}
+                        onChange={set("website")}
+                      />
                     </label>
                   </div>
+
                   <div className="grid gap-4 sm:grid-cols-2">
                     <label className="block">
-                      <span className="mb-1.5 block text-[11px] font-bold uppercase tracking-widest text-fog">Brand / Company</span>
-                      <input value={form.brand} onChange={set("brand")} placeholder="Optional" className="w-full rounded-xl border border-edge bg-panel/80 px-4 py-3 text-sm text-cream placeholder:text-fog/50 focus:border-ice" />
+                      <span className="mb-1.5 block text-[11px] font-bold uppercase tracking-widest text-fog">
+                        Full Name *
+                      </span>
+                      <input
+                        value={form.name}
+                        onChange={set("name")}
+                        required
+                        placeholder="Your name"
+                        className="w-full rounded-xl border border-edge bg-panel px-4 py-3 text-sm text-cream placeholder:text-fog/50 focus:border-gold"
+                      />
                     </label>
                     <label className="block">
-                      <span className="mb-1.5 block text-[11px] font-bold uppercase tracking-widest text-fog">Kya kaam hai?</span>
-                      <select value={form.type} onChange={set("type")} className="w-full appearance-none rounded-xl border border-edge bg-panel/80 px-4 py-3 text-sm text-cream focus:border-ice">
+                      <span className="mb-1.5 block text-[11px] font-bold uppercase tracking-widest text-fog">
+                        Email *
+                      </span>
+                      <input
+                        value={form.email}
+                        onChange={set("email")}
+                        type="email"
+                        required
+                        placeholder="you@brand.com"
+                        className="w-full rounded-xl border border-edge bg-panel px-4 py-3 text-sm text-cream placeholder:text-fog/50 focus:border-gold"
+                      />
+                    </label>
+                  </div>
+
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <label className="block">
+                      <span className="mb-1.5 block text-[11px] font-bold uppercase tracking-widest text-fog">
+                        Brand / Company
+                      </span>
+                      <input
+                        value={form.brand}
+                        onChange={set("brand")}
+                        placeholder="Optional"
+                        className="w-full rounded-xl border border-edge bg-panel px-4 py-3 text-sm text-cream placeholder:text-fog/50 focus:border-gold"
+                      />
+                    </label>
+                    <label className="block">
+                      <span className="mb-1.5 block text-[11px] font-bold uppercase tracking-widest text-fog">
+                        Inquiry Type
+                      </span>
+                      <select
+                        value={form.type}
+                        onChange={set("type")}
+                        className="w-full appearance-none rounded-xl border border-edge bg-panel px-4 py-3 text-sm text-cream focus:border-gold"
+                      >
                         {COLLAB_TYPES.map((t) => (
-                          <option key={t} value={t} className="bg-panel">{t}</option>
+                          <option key={t} value={t} className="bg-panel">
+                            {t}
+                          </option>
                         ))}
                       </select>
                     </label>
                   </div>
+
                   <label className="block">
-                    <span className="mb-1.5 block text-[11px] font-bold uppercase tracking-widest text-fog">Proposal *</span>
-                    <textarea value={form.message} onChange={set("message")} rows={5} placeholder="Campaign, budget range, timeline — jitni detail utna behtar…" className="w-full resize-none rounded-xl border border-edge bg-panel/80 px-4 py-3 text-sm text-cream placeholder:text-fog/50 focus:border-ice" />
+                    <span className="mb-1.5 block text-[11px] font-bold uppercase tracking-widest text-fog">
+                      Proposal Details *
+                    </span>
+                    <textarea
+                      value={form.message}
+                      onChange={set("message")}
+                      required
+                      rows={4}
+                      placeholder="Campaign brief, timeline, and collaboration goals..."
+                      className="w-full resize-none rounded-xl border border-edge bg-panel px-4 py-3 text-sm text-cream placeholder:text-fog/50 focus:border-gold"
+                    />
                   </label>
-                  {error && <p className="rounded-lg bg-tik/10 px-3 py-2 text-[13px] font-semibold text-tik">{error}</p>}
+
+                  {error && (
+                    <p role="alert" className="rounded-lg border border-tik/30 bg-tik/10 px-3 py-2 text-xs font-semibold text-tik">
+                      {error}
+                    </p>
+                  )}
+
                   <button
                     type="submit"
                     disabled={sending}
-                    className="flex w-full items-center justify-center gap-2.5 rounded-xl grad-brand py-4 font-display text-sm font-bold text-ink transition-all hover:-translate-y-0.5 hover:shadow-[0_10px_40px_rgba(143,91,255,0.5)] disabled:opacity-60"
+                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-gold py-3.5 text-sm font-bold text-[#09090d] shadow-sm transition-all hover:-translate-y-0.5 disabled:opacity-60"
                   >
                     {sending ? (
                       <>
-                        <span className="h-4 w-4 animate-spin rounded-full border-2 border-ink/30 border-t-ink" /> Bhej rahe hain…
+                        <span className="h-4 w-4 animate-spin rounded-full border-2 border-[#09090d]/30 border-t-[#09090d]" />
+                        Preparing WhatsApp...
                       </>
                     ) : (
                       <>
-                        <SendIcon className="h-4 w-4" /> Send Proposal
+                        <SendIcon className="h-4 w-4" /> Send via WhatsApp
                       </>
                     )}
                   </button>
-                  <p className="text-center text-[11px] text-fog/70">
-                    Ya seedha WhatsApp karo — <a className="text-ice hover:underline" href={WHATSAPP_URL} target="_blank" rel="noreferrer">{WHATSAPP_DISPLAY}</a>
+
+                  <p className="text-center text-[11px] text-fog">
+                    Prefer direct chat?{" "}
+                    <a
+                      className="font-mono text-gold hover:underline"
+                      href={WHATSAPP_URL}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      {WHATSAPP_DISPLAY}
+                    </a>
                   </p>
                 </form>
               )}
             </div>
           </div>
         </div>
-
       </div>
     </section>
   );
 }
 
-/* ————————————————— FOOTER ————————————————— */
-
 export function Footer() {
   return (
-    <footer className="relative overflow-hidden border-t border-edge bg-ink">
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-px grad-brand opacity-60" />
+    <footer className="relative border-t border-edge bg-ink">
       <div className="mx-auto max-w-7xl px-4 pb-10 pt-16 sm:px-6 lg:px-8">
-        <p className="stroke-faint select-none text-center font-display text-[clamp(2.4rem,9vw,7rem)] font-black leading-none tracking-tight">
+        <p className="stroke-faint select-none text-center font-display text-[clamp(2.4rem,8vw,6.2rem)] font-bold leading-none tracking-tight">
           MAHAR ABUBAKAR
         </p>
 
         <div className="mt-12 grid gap-10 md:grid-cols-[2fr_1fr_1fr]">
           <div>
             <div className="flex items-center gap-3">
-              <span className="grid h-10 w-10 place-items-center rounded-xl grad-brand">
-                <span className="grid h-[37px] w-[37px] place-items-center rounded-[10px] bg-ink font-display text-sm font-extrabold text-cream">M</span>
+              <span className="grid h-10 w-10 place-items-center rounded-xl border border-gold/50 bg-panel font-display text-lg font-bold text-gold">
+                M
               </span>
-              <span className="font-display text-sm font-bold tracking-widest text-cream">MAHAR ABUBAKAR</span>
+              <span className="font-display text-lg font-bold tracking-wide text-cream">
+                Mahar Abubakar
+              </span>
             </div>
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-fog">
-              Punjab ki galiyon se, dilon tak. Comedy, trends aur desi kahaniyan — TikTok Star ke saath, roz.
+              Punjab ki galiyon se, dilon tak. Comedy, trends aur desi kahaniyan — Mahar Abubakar aur Mahar Squad ke saath.
             </p>
-            <p className="mt-4 font-urdu text-lg leading-loose text-ice/80" dir="rtl">شکریہ — محبت جاری رکھیں</p>
+            <p className="mt-3 font-urdu text-lg leading-loose text-gold/85" dir="rtl">
+              شکریہ — محبت جاری رکھیں
+            </p>
             <div className="mt-5 flex gap-2.5">
               {[
                 { href: SOCIALS.tiktok, icon: TikTokIcon, label: "TikTok" },
-                { href: "#live", icon: PlayIcon, label: "Live feed" },
+                { href: "#live", icon: PlayIcon, label: "Videos" },
                 { href: WHATSAPP_URL, icon: MailIcon, label: "WhatsApp" },
               ].map((s) => (
                 <a
@@ -221,7 +335,7 @@ export function Footer() {
                   href={s.href}
                   {...(s.href.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})}
                   aria-label={s.label}
-                  className="grid h-10 w-10 place-items-center rounded-lg border border-edge text-fog transition-all hover:-translate-y-1 hover:border-ice/50 hover:text-ice"
+                  className="grid h-10 w-10 place-items-center rounded-lg border border-edge text-fog transition-colors hover:border-gold/50 hover:text-gold"
                 >
                   <s.icon className="h-4.5 w-4.5" />
                 </a>
@@ -230,37 +344,51 @@ export function Footer() {
           </div>
 
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-fog">Explore</p>
+            <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-fog">Explore</p>
             <ul className="mt-4 space-y-2.5 text-sm">
               {[
-                ["#live", "Live TikTok Feed"],
-                ["#about", "The Story"],
+                ["#live", "Squad TikTok Feed"],
+                ["#about", "About Mahar Abubakar"],
                 ["#squad", "Meet the Mahar Squad"],
-                ["/creators/", "Creator Profile Directory"],
+                ["/creators/", "Creator Profiles Directory"],
+                ["#faq", "FAQ"],
               ].map(([href, label]) => (
                 <li key={href}>
-                  <a href={href} className="text-fog transition-colors hover:text-ice">{label}</a>
+                  <a href={href} className="text-fog transition-colors hover:text-gold">
+                    {label}
+                  </a>
                 </li>
               ))}
             </ul>
           </div>
 
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-fog">Contact</p>
+            <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-fog">Contact</p>
             <ul className="mt-4 space-y-2.5 text-sm text-fog">
-              <li><a href={WHATSAPP_URL} target="_blank" rel="noreferrer" className="font-mono transition-colors hover:text-ice">{WHATSAPP_DISPLAY}</a></li>
-              <li><a href="#collab" className="transition-colors hover:text-ice">Brand collabs</a></li>
-              <li className="flex items-center gap-1.5"><MapPinIcon className="h-3.5 w-3.5 text-tik" /> Punjab, Pakistan</li>
+              <li>
+                <a href={WHATSAPP_URL} target="_blank" rel="noreferrer" className="font-mono transition-colors hover:text-gold">
+                  {WHATSAPP_DISPLAY}
+                </a>
+              </li>
+              <li>
+                <a href="#collab" className="transition-colors hover:text-gold">
+                  Brand collaborations
+                </a>
+              </li>
+              <li className="flex items-center gap-1.5">
+                <MapPinIcon className="h-3.5 w-3.5 text-gold" /> Punjab, Pakistan
+              </li>
             </ul>
           </div>
         </div>
 
         <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-edge pt-6 text-sm text-fog sm:flex-row">
-          <p className="text-center sm:text-left text-fog/80">© 2026 Mahar Abubakar · All rights reserved</p>
-          <div className="flex items-center gap-2 rounded-full border border-volt/40 bg-volt/10 px-4 py-2 font-display text-xs font-bold text-cream shadow-[0_0_20px_rgba(255,182,46,0.15)] backdrop-blur-md">
-            <span className="h-2 w-2 rounded-full bg-volt animate-pulse" />
-            Developed by <span className="text-volt font-black tracking-wide">Umair Siddique</span>
-          </div>
+          <p className="text-center text-fog/85 sm:text-left">
+            © 2026 Mahar Abubakar · All rights reserved
+          </p>
+          <p className="rounded-full border border-gold/35 bg-panel px-4 py-1.5 text-xs font-semibold text-cream">
+            Developed by <span className="font-bold text-gold">Umair Siddique</span>
+          </p>
         </div>
       </div>
     </footer>

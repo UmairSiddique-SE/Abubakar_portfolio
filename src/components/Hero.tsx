@@ -1,200 +1,133 @@
 import { HANDLE, SOCIALS, SQUAD } from "../data";
-import {
-  PlayIcon,
-  UsersIcon,
-} from "./Icons";
-
-const TICKER = [
-  { text: "DESI COMEDY", color: "text-ice" },
-  { text: "TRENDS", color: "text-tik" },
-  { text: "VLOGS", color: "text-volt" },
-  { text: "MAHAR SQUAD", color: "text-grape" },
-  { text: "FAMILY FRIENDLY", color: "text-ice" },
-  { text: "PUNJAB TO THE WORLD", color: "text-tik" },
-];
-
-import { useEffect, useRef } from "react";
+import { PlayIcon, TikTokIcon, UsersIcon } from "./Icons";
 
 export default function Hero() {
-  const blobRef = useRef<HTMLDivElement | null>(null);
-
-  /* scroll parallax on the atmosphere layer */
-  useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    let raf = 0;
-    const onScroll = () => {
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(() => {
-        const y = window.scrollY;
-        if (blobRef.current && y < window.innerHeight * 1.3) {
-          blobRef.current.style.transform = `translate3d(0, ${y * 0.16}px, 0)`;
-        }
-      });
-    };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      cancelAnimationFrame(raf);
-    };
-  }, []);
-
   return (
-    <section id="home" className="relative overflow-hidden pt-[72px]">
-      {/* layered atmosphere */}
-      <div ref={blobRef} className="pointer-events-none absolute inset-0 will-change-transform">
-        <div className="absolute -top-32 -left-32 h-[520px] w-[520px] rounded-full bg-ice/14 blur-[130px] animate-blob" />
-        <div className="absolute top-1/3 -right-40 h-[560px] w-[560px] rounded-full bg-tik/16 blur-[140px] animate-blob-slow" />
-        <div className="absolute bottom-0 left-1/3 h-[420px] w-[420px] rounded-full bg-grape/14 blur-[120px] animate-blob" />
-        <div className="absolute inset-0 dot-grid opacity-60 [mask-image:radial-gradient(ellipse_70%_60%_at_50%_35%,black,transparent)]" />
+    <section id="home" className="relative overflow-hidden pt-[74px]">
+      {/* Subtle classical ambient lighting */}
+      <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+        <div className="absolute -top-32 left-1/4 h-[440px] w-[440px] rounded-full bg-gold/8 blur-[140px] animate-blob" />
+        <div className="absolute bottom-0 right-1/5 h-[420px] w-[420px] rounded-full bg-tik/7 blur-[140px] animate-blob-slow" />
       </div>
 
-      <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-4 pb-16 pt-12 sm:px-6 lg:grid-cols-[1.15fr_0.85fr] lg:gap-8 lg:px-8 lg:pb-24 lg:pt-16">
-        {/* ——— copy ——— */}
+      <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 pb-16 pt-10 sm:px-6 lg:grid-cols-[1.15fr_0.85fr] lg:gap-12 lg:px-8 lg:pb-24 lg:pt-16">
+        {/* Left — Editorial Introduction */}
         <div className="relative z-10 text-center lg:text-left">
-          <div data-reveal className="mb-6 flex flex-wrap items-center justify-center gap-3 lg:justify-start">
-            <span className="flex items-center gap-2 rounded-full border border-tik/40 bg-tik/10 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.2em] text-tik">
-              <span className="h-2 w-2 rounded-full bg-tik animate-pulse-dot" /> TikTok Creator
+          <div data-reveal className="mb-5 flex flex-wrap items-center justify-center gap-2.5 lg:justify-start">
+            <span className="inline-flex items-center gap-2 rounded-full border border-gold/40 bg-gold/10 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.2em] text-gold">
+              <span className="h-1.5 w-1.5 rounded-full bg-gold animate-pulse-dot" /> Official Creator Platform
             </span>
             <a
               href={SOCIALS.tiktok}
               target="_blank"
               rel="noreferrer"
-              className="rounded-full border border-edge bg-panel/70 px-4 py-1.5 font-mono text-xs text-fog transition-colors hover:border-ice/50 hover:text-ice"
+              className="rounded-full border border-edge bg-panel px-4 py-1.5 font-mono text-xs font-semibold text-fog transition-colors hover:border-gold/50 hover:text-gold"
             >
               {HANDLE}
             </a>
           </div>
 
-          <p data-reveal style={{ "--d": "80ms" } as React.CSSProperties} className="font-urdu text-2xl leading-loose text-ice/90" dir="rtl">
+          <p data-reveal className="font-urdu text-2xl leading-loose text-gold/90" dir="rtl">
             مہر ابوبکر
           </p>
 
           <h1
             data-reveal
-            style={{ "--d": "140ms" } as React.CSSProperties}
-            className="mt-2 font-display font-black leading-[0.98] tracking-tight"
+            className="mt-1 font-display text-[clamp(3rem,8.5vw,5.75rem)] font-bold leading-[0.96] tracking-tight text-cream"
           >
-            <span className="chroma block text-[clamp(2.9rem,9vw,6.2rem)] text-cream">MAHAR</span>
-            <span className="stroke-cream block text-[clamp(2.1rem,6.6vw,4.6rem)]">ABUBAKAR</span>
+            Mahar{" "}
+            <span className="block italic font-semibold grad-text">Abubakar</span>
           </h1>
 
           <p
             data-reveal
-            style={{ "--d": "220ms" } as React.CSSProperties}
-            className="mx-auto mt-6 max-w-xl text-lg font-medium leading-relaxed text-fog lg:mx-0"
+            className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-fog sm:text-lg lg:mx-0"
           >
-            Mahar Abubakar ka official creator hub — TikTok content, Mahar Squad, community aur brand collaboration ke liye aik jagah.
+            Pakistani TikTok star &amp; comedy creator from Punjab, Pakistan. Watch original funny videos, explore the complete{" "}
+            <strong className="font-semibold text-cream">Mahar Squad</strong>, and connect for brand collaborations.
           </p>
 
           <div
             data-reveal
-            style={{ "--d": "300ms" } as React.CSSProperties}
-            className="mt-9 flex flex-wrap items-center justify-center gap-4 lg:justify-start"
+            className="mt-8 flex flex-wrap items-center justify-center gap-3.5 lg:justify-start"
           >
             <a
-              href="#live"
-              className="group flex items-center gap-2.5 rounded-2xl grad-hot px-7 py-4 font-display text-sm font-bold text-white shadow-[0_8px_36px_rgba(254,44,85,0.45)] transition-all hover:-translate-y-1 hover:shadow-[0_12px_48px_rgba(254,44,85,0.65)]"
+              href={SOCIALS.tiktok}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-2.5 rounded-xl bg-tik px-6 py-3.5 text-sm font-bold text-white shadow-md transition-all hover:-translate-y-0.5 hover:opacity-95"
             >
-              <PlayIcon className="h-4 w-4 transition-transform group-hover:scale-125" />
-              TikTok Content Dekho
+              <TikTokIcon className="h-4 w-4" />
+              Follow on TikTok
+            </a>
+            <a
+              href="#live"
+              className="inline-flex items-center gap-2.5 rounded-xl border border-gold/50 bg-panel px-6 py-3.5 text-sm font-bold text-cream transition-all hover:-translate-y-0.5 hover:border-gold hover:text-gold"
+            >
+              <PlayIcon className="h-4 w-4 text-gold" />
+              Explore Videos
             </a>
             <a
               href="#squad"
-              className="flex items-center gap-2.5 rounded-2xl border border-ice/40 bg-ice/5 px-7 py-4 font-display text-sm font-bold text-ice transition-all hover:-translate-y-1 hover:bg-ice/15 hover:shadow-[0_8px_36px_rgba(37,244,238,0.25)]"
+              className="inline-flex items-center gap-2 rounded-xl border border-edge bg-panel/60 px-5 py-3.5 text-sm font-semibold text-fog transition-colors hover:border-gold/40 hover:text-cream"
             >
               <UsersIcon className="h-4 w-4" />
-              Meet the Mahar Squad
+              Mahar Squad
             </a>
           </div>
 
           <div
             data-reveal
-            style={{ "--d": "380ms" } as React.CSSProperties}
-            className="mt-10 flex items-center justify-center gap-4 lg:justify-start"
+            className="mt-10 flex items-center justify-center gap-4 border-t border-edge/80 pt-7 lg:justify-start"
           >
             <div className="flex -space-x-3">
-              <img src="/images/abubakar-hero.jpg" alt="Mahar Abubakar avatar" className="h-10 w-10 rounded-full border-2 border-ink object-cover" />
-              {SQUAD.filter((m) => !m.leader).map((m) => (
-                <span
+              {SQUAD.map((m) => (
+                <img
                   key={m.slug}
-                  className={`grid h-10 w-10 place-items-center rounded-full border-2 border-ink bg-gradient-to-br ${m.grad} font-display text-xs font-black text-[#07070f]/85`}
-                >
-                  {m.name.charAt(0)}
-                </span>
+                  src={m.photo}
+                  alt={m.name}
+                  loading="eager"
+                  className="h-10 w-10 rounded-full border-2 border-ink object-cover shadow-sm"
+                />
               ))}
             </div>
             <p className="text-left text-sm text-fog">
-              <span className="font-bold text-cream">Mahar Squad</span> — creator community
-              <span className="block text-xs text-fog/70">Follow Mahar Abubakar on TikTok</span>
+              <span className="font-bold text-cream">Mahar Squad</span> · 5 Creators
+              <span className="block text-xs text-fog/80">Punjab, Pakistan · Comedy &amp; Vlogs</span>
             </p>
           </div>
         </div>
 
-        {/* ——— TikTok profile phone (Pure clean portrait) ——— */}
-        <div data-reveal style={{ "--d": "200ms" } as React.CSSProperties} className="relative z-10 mx-auto w-full max-w-[340px] sm:max-w-[380px]">
-          <div className="relative animate-floaty">
-            {/* Glow halo */}
-            <div className="absolute -inset-4 sm:-inset-6 overflow-hidden rounded-[3rem] opacity-80 blur-xl">
-              <div className="absolute inset-[-60%] animate-spin-slow bg-[conic-gradient(from_0deg,#25f4ee,#8f5bff,#fe2c55,#ffb62e,#25f4ee)]" />
-            </div>
+        {/* Right — Classical Editorial Portrait Frame */}
+        <div data-reveal className="relative z-10 mx-auto w-full max-w-[360px] sm:max-w-[400px]">
+          <div className="relative rounded-[2rem] border border-gold/35 bg-panel p-2.5 shadow-[0_24px_70px_rgba(0,0,0,0.28)]">
+            <div className="relative aspect-[4/5] overflow-hidden rounded-[1.5rem] bg-coal">
+              <img
+                src="/images/abubakar-hero.jpg"
+                alt="Mahar Abubakar (@funnyvelog607) — Pakistani TikTok Star"
+                loading="eager"
+                className="h-full w-full object-cover object-center transition-transform duration-700 hover:scale-[1.03]"
+              />
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#09090d]/90 via-[#09090d]/45 to-transparent" />
 
-            {/* Premium Mobile Phone Frame */}
-            <div className="relative rounded-[2.8rem] bg-gradient-to-b from-[#2a2a44] via-[#151525] to-[#0a0a14] p-[3px] shadow-[0_25px_60px_-15px_rgba(0,0,0,0.8),0_0_40px_rgba(37,244,238,0.25)]">
-              {/* Phone Outer Edge Ring */}
-              <div className="relative overflow-hidden rounded-[2.6rem] bg-ink border border-white/10">
-                <div className="absolute left-1/2 top-4 z-30 -translate-x-1/2 rounded-full border border-white/15 bg-black/65 px-4 py-1.5 font-mono text-[10px] font-bold tracking-widest text-white/90 backdrop-blur-md">
-                  MAHAR ABUBAKAR
+              <div className="absolute inset-x-4 bottom-4 flex items-end justify-between gap-3">
+                <div>
+                  <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#d4af5a]">
+                    Captain · Mahar Squad
+                  </p>
+                  <p className="font-display text-2xl font-bold text-[#f5f0e8]">
+                    Mahar Abubakar
+                  </p>
+                  <p className="font-mono text-xs text-[#f5f0e8]/80">{HANDLE}</p>
                 </div>
-
-                {/* Main Portrait Visual */}
-                <div className="relative overflow-hidden aspect-[9/16] min-h-[500px] sm:min-h-[580px] bg-coal">
-                  <img
-                    src="/images/abubakar-hero.jpg"
-                    alt="Mahar Abubakar"
-                    className="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-700 hover:scale-105"
-                  />
-
-                  {/* Subtle Gradient Overlays for readability and premium feel */}
-                  <div className="pointer-events-none absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-ink via-ink/60 to-transparent" />
-                  <div className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-ink/70 via-ink/20 to-transparent" />
-
-                  {/* Bottom User Info on Phone */}
-                  <div className="absolute inset-x-4 bottom-5 z-20 pr-14 text-left">
-                    <div className="flex items-center gap-2">
-                      <span className="font-display text-sm font-extrabold text-white drop-shadow-md">@funnyvelog607</span>
-                    </div>
-                    <p className="mt-1 line-clamp-2 text-xs font-medium text-white/90 drop-shadow">
-                      Mahar Abubakar 👑 TikTok Creator & Entertainer · Punjab, Pakistan
-                    </p>
-                    <div className="mt-2 flex items-center gap-1.5 text-[11px] font-semibold text-ice">
-                      <span>🎵 TikTok: {HANDLE}</span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Bottom home indicator line */}
-                <div className="absolute bottom-1.5 left-1/2 -translate-x-1/2 z-30 h-1 w-28 rounded-full bg-white/40" />
+                <a
+                  href="/creators/mahar-abubakar/"
+                  className="shrink-0 rounded-lg border border-white/20 bg-black/55 px-3 py-1.5 text-[11px] font-semibold text-white backdrop-blur-md transition-colors hover:border-[#d4af5a] hover:text-[#d4af5a]"
+                >
+                  Profile →
+                </a>
               </div>
             </div>
-          </div>
-        </div>
-      </div>
-
-      {/* ——— marquee ——— */}
-      <div className="relative overflow-hidden border-b border-edge bg-ink py-1">
-        <div className="-rotate-[0.6deg] scale-[1.02] border-y border-edge/70 bg-panel/50 py-3.5">
-          <div className="flex w-max animate-marquee">
-            {[0, 1].map((dup) => (
-              <div key={dup} aria-hidden={dup === 1} className="flex shrink-0 items-center">
-                {TICKER.map((t) => (
-                  <span key={`${dup}-${t.text}`} className="flex items-center font-display text-xs font-bold tracking-[0.3em] text-cream/80">
-                    <span className="px-6">{t.text}</span>
-                    <span className={`${t.color} text-sm`}>✦</span>
-                  </span>
-                ))}
-              </div>
-            ))}
           </div>
         </div>
       </div>
