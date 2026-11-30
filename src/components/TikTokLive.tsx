@@ -7,6 +7,8 @@ import {
   CommentIcon,
   CopyIcon,
   HeartIcon,
+  EyeIcon,
+  PlayIcon,
   ShareIcon,
   TikTokIcon,
   VerifiedIcon,
@@ -60,6 +62,13 @@ const DEFAULT_PROFILE: TikTokProfile = {
   videos: 0,
   profileUrl: SOCIALS.tiktok,
 };
+
+function formatDuration(sec: number): string {
+  if (!sec || sec <= 0) return "";
+  const m = Math.floor(sec / 60);
+  const s = Math.floor(sec % 60);
+  return `${m}:${String(s).padStart(2, "0")}`;
+}
 
 function formatCount(n: number): string {
   if (!n || n <= 0) return "—";
@@ -190,7 +199,7 @@ export default function TikTokLive() {
 
   // Render TikTok's official inline video embeds in the horizontal feed.
   useEffect(() => {
-    if (tab !== "videos" || videos.length === 0) return;
+    if (tab !== "embed") return;
     const script = document.createElement("script");
     script.src = "https://www.tiktok.com/embed.js";
     script.async = true;
@@ -375,30 +384,57 @@ export default function TikTokLive() {
 
             {tab === "videos" && videos.length > 0 ? (
               <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-4">
-                {videos.map((v) => (
+                {videos.map((v, index) => (
                   <article
                     key={v.id}
-                    className="group flex w-[300px] shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-edge bg-ink/60 transition-all hover:border-ice/45 hover:shadow-[0_14px_34px_rgba(37,244,238,0.12)] sm:w-[325px]"
+                    className={`group flex shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-edge bg-ink/60 transition-all duration-300 hover:-translate-y-1 hover:border-ice/55 hover:shadow-[0_16px_38px_rgba(37,244,238,0.14)] ${index === 0 ? "w-[270px] sm:w-[290px]" : "w-[220px] sm:w-[240px]"}`}
                   >
-                    <div className="w-full overflow-hidden bg-black">
-                      <blockquote
-                        className="tiktok-embed"
-                        cite={v.url}
-                        data-video-id={v.id}
-                        style={{ maxWidth: "605px", minWidth: "288px", width: "100%", margin: "0 auto" }}
-                      >
-                        <section />
-                      </blockquote>
-                    </div>
                     <a
                       href={v.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex min-h-12 items-center justify-center gap-2 border-t border-edge bg-tik px-3 py-3 text-xs font-bold text-white transition-colors hover:bg-rose-600"
-                      aria-label={`Open original TikTok video: ${v.desc}`}
+                      aria-label={`Watch original TikTok video: ${v.desc}`}
+                      className="relative block aspect-[9/13] w-full overflow-hidden bg-coal text-left"
                     >
-                      <TikTokIcon className="h-4 w-4" />
-                      TikTok par dekhein <ArrowUpRight className="h-4 w-4" />
+                      {v.cover ? (
+                        <img
+                          src={v.cover}
+                          alt={v.desc || "Mahar Abubakar TikTok video"}
+                          referrerPolicy="no-referrer"
+                          loading="lazy"
+                          onError={(e) => {
+                            e.currentTarget.style.display = "none";
+                          }}
+                          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        />
+                      ) : (
+                        <div className="absolute inset-0 grid place-items-center bg-gradient-to-br from-coal via-panel to-ink">
+                          <TikTokIcon className="h-12 w-12 text-fog/50" />
+                        </div>
+                      )}
+                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-transparent" />
+
+                      <div className="absolute left-2.5 top-2.5 flex items-center gap-1 rounded-full bg-black/65 px-2.5 py-1 text-[10px] font-bold text-white backdrop-blur-sm">
+                        <EyeIcon className="h-3 w-3 text-ice" />
+                        {formatCount(v.views)} views
+                      </div>
+
+                      {v.duration > 0 && (
+                        <span className="absolute right-2.5 top-2.5 rounded-full bg-black/65 px-2 py-0.5 font-mono text-[10px] font-semibold text-white/90 backdrop-blur-sm">
+                          {formatDuration(v.duration)}
+                        </span>
+                      )}
+
+                      <span className="absolute left-1/2 top-1/2 grid h-14 w-14 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-white/35 bg-tik/95 text-white shadow-[0_0_28px_rgba(254,44,85,0.55)] transition-all duration-300 group-hover:scale-110 group-hover:bg-tik">
+                        <PlayIcon className="ml-0.5 h-6 w-6" />
+                      </span>
+
+                      <p className="absolute bottom-3 left-3 right-3 line-clamp-2 text-xs font-semibold leading-snug text-white">
+                        {v.desc}
+                      </p>
+                      <span className="absolute bottom-3 right-3 rounded-full bg-black/55 px-2 py-1 text-[9px] font-bold text-white/90 opacity-0 backdrop-blur-sm transition-opacity group-hover:opacity-100">
+                        TikTok par dekhein ↗
+                      </span>
                     </a>
 
                     <div className="flex items-center justify-between gap-2 px-3 py-2.5 text-[11px] font-semibold text-fog">
@@ -417,7 +453,7 @@ export default function TikTokLive() {
                       <a
                         href={v.url}
                         target="_blank"
-                        rel="noreferrer"
+                        rel="noopener noreferrer"
                         className="ml-auto rounded-md border border-edge px-2 py-0.5 text-[10px] font-bold text-cream hover:border-ice hover:text-ice"
                       >
                         TikTok ↗
