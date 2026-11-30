@@ -15,10 +15,23 @@ export default function About() {
           <p className="mt-3 font-mono text-sm text-fog">{HANDLE}</p>
         </div>
 
-        <div data-reveal className="rounded-3xl border border-edge bg-panel/60 p-6 sm:p-8">
+        <div data-reveal className="rounded-3xl border border-edge bg-panel/60 p-6 sm:p-8 space-y-4">
           <p className="text-base leading-relaxed text-fog sm:text-lg">
-            Mahar Abubakar is a TikTok creator from Punjab, Pakistan. This website is the official place to explore his public TikTok content, meet the Mahar Squad and contact the team for collaborations.
+            Mahar Abubakar (<span className="font-mono text-ice">{HANDLE}</span>) is a Pakistani TikTok star and comedy creator from Punjab, Pakistan. Known for his funny videos, desi comedy skits, and energetic vlogs, he leads the Mahar Squad alongside his creative team.
           </p>
+          <p className="text-sm leading-relaxed text-fog/85">
+            This official website brings together his live TikTok profile, original funny TikTok videos, Mahar Squad profiles, and direct brand collaboration contact in one place.
+          </p>
+          <div className="flex flex-wrap gap-2 pt-1">
+            {["TikTok Star", "Funny Videos", "Desi Comedy", "Punjab, Pakistan", "Mahar Squad"].map((tag) => (
+              <span
+                key={tag}
+                className="rounded-full border border-edge bg-ink/60 px-3 py-1 text-[11px] font-semibold text-fog"
+              >
+                {tag}
+              </span>
+            ))}
+          </div>
         </div>
       </div>
     </section>

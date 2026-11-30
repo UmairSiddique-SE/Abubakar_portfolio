@@ -2,7 +2,7 @@
   "version": 2,
   "rewrites": [
     {
-      "source": "/(.*)",
+      "source": "/((?!api/|creators/|images/|sitemap\\.xml|robots\\.txt|manifest\\.json|sw\\.js).*)",
       "destination": "/index.html"
     }
   ],
