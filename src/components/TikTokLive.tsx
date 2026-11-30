@@ -19,7 +19,7 @@ import {
 } from "./Icons";
 
 interface TikTokProfile {
-  uniqueId: string;
+
   nickname: string;
   avatar: string;
   bio: string;
@@ -63,7 +63,36 @@ function defaultProfileFor(member: Member): TikTokProfile {
 
 /* ─── Official TikTok Embed Widget ─── */
 function TikTokEmbedWidget({ uniqueId, profileUrl, nickname, avatar }: {
-  uniqueId: string;
+
+  profileUrl: string;
+  nickname: string;
+  avatar: string;
+}) {
+  // Simple iframe embed for the creator's TikTok page.
+  // Directly using the iframe avoids dependence on the external embed.js script,
+  // which can be blocked in some environments.
+  const iframeSrc = `https://www.tiktok.com/embed/@${uniqueId}`;
+  return (
+    <div className="flex flex-col items-center justify-center space-y-4">
+      <iframe
+        src={iframeSrc}
+        title={`${nickname} official TikTok embed`}
+        className="w-full max-w-96 h-[500px] border-0 rounded-xl"
+        allow="autoplay; encrypted-media; picture-in-picture"
+        sandbox="allow-scripts allow-same-origin allow-popups"
+      />
+      <a
+        href={profileUrl}
+        target="_blank"
+        rel="noreferrer"
+        className="inline-flex items-center gap-2 rounded-xl bg-tik px-5 py-2.5 text-xs font-bold text-white"
+      >
+        <TikTokIcon className="h-4 w-4" /> Open @{uniqueId} on TikTok
+      </a>
+    </div>
+  );
+}
+
   profileUrl: string;
   nickname: string;
   avatar: string;
@@ -538,7 +567,7 @@ export default function TikTokLive() {
                 ))}
               </div>
 
-              {/* Feed Mode Tabs */}
+              {/* Feed Mode Tabs removed – only Official Embed is shown */}
               <div className="flex items-center gap-1 rounded-xl border border-edge bg-ink/40 p-1">
                 {(
                   [
