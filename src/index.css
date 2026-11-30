@@ -117,12 +117,47 @@ body {
   border: 1px solid var(--color-edge);
 }
 
-/* Smooth reveal */
+/* Gentle reveal while scrolling through the whole page */
 [data-reveal] {
-  opacity: 1;
-  transform: none;
-  transition: opacity 0.35s ease, transform 0.35s ease;
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+  transition: opacity 720ms cubic-bezier(0.22, 1, 0.36, 1),
+              transform 720ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
 }
+[data-reveal].is-in {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* A restrained floating motion for the main creator portrait */
+.profile-float {
+  animation: profileFloat 7s ease-in-out infinite;
+}
+.profile-frame {
+  box-shadow: 0 24px 70px rgba(0,0,0,0.22), 0 0 0 1px color-mix(in oklab, var(--color-gold) 8%, transparent);
+  transition: box-shadow 600ms ease, border-color 600ms ease;
+}
+.profile-float:hover .profile-frame {
+  border-color: color-mix(in oklab, var(--color-gold) 72%, transparent);
+  box-shadow: 0 30px 82px rgba(0,0,0,0.27), 0 0 36px color-mix(in oklab, var(--color-gold) 13%, transparent);
+}
+@keyframes profileFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+
+/* Native page scrolling stays smooth and touch-friendly */
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 88px;
+  overscroll-behavior-y: contain;
+}
+body {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+}
+
 
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { scrollbar-width: none; }
