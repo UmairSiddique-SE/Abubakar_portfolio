@@ -382,16 +382,38 @@ export default function TikTokLive() {
                     key={v.id}
                     className="group flex w-[220px] shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-edge bg-ink/60 transition-all hover:-translate-y-1 hover:border-ice/45 hover:shadow-[0_14px_34px_rgba(37,244,238,0.12)] sm:w-[240px]"
                   >
-                    <div className="relative aspect-[9/13] w-full overflow-hidden bg-black">
-                      <iframe
-                        src={`https://www.tiktok.com/player/v1/${v.id}?music_info=1&description=1`}
-                        title={v.desc || `TikTok video by ${profile.nickname}`}
-                        loading="lazy"
-                        className="absolute inset-0 h-full w-full border-0"
-                        allow="autoplay; encrypted-media; fullscreen; picture-in-picture; web-share"
-                        allowFullScreen
-                      />
-                    </div>
+                    <a
+                      href={v.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`Watch original TikTok video: ${v.desc}`}
+                      className="group/thumb relative block aspect-[9/13] w-full overflow-hidden bg-black"
+                    >
+                      {v.cover ? (
+                        <img
+                          src={v.cover}
+                          alt={v.desc || `TikTok video by ${profile.nickname}`}
+                          loading="lazy"
+                          referrerPolicy="no-referrer"
+                          className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover/thumb:scale-105"
+                          onError={(e) => {
+                            e.currentTarget.style.display = "none";
+                          }}
+                        />
+                      ) : (
+                        <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-gradient-to-br from-zinc-950 via-zinc-900 to-zinc-800 p-4 text-center">
+                          <TikTokIcon className="h-9 w-9 text-white/80" />
+                          <span className="text-xs font-semibold text-white/80">Open original TikTok video</span>
+                        </div>
+                      )}
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/10" />
+                      <span className="absolute left-1/2 top-1/2 grid h-14 w-14 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-tik text-2xl text-white shadow-[0_8px_30px_rgba(254,44,85,0.5)] transition-transform group-hover/thumb:scale-110">
+                        ▶
+                      </span>
+                      <span className="absolute bottom-3 left-3 right-3 line-clamp-2 text-left text-xs font-semibold text-white drop-shadow">
+                        {v.desc || `Mahar Abubakar TikTok video`}
+                      </span>
+                    </a>
 
                     <div className="flex items-center justify-between gap-2 px-3 py-2.5 text-[11px] font-semibold text-fog">
                       <span className="inline-flex items-center gap-1 text-tik">
