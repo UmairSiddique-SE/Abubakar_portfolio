@@ -71,8 +71,13 @@ export default function Nav() {
       />
       <nav aria-label="Primary" className="mx-auto flex h-[74px] max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <a href="#home" className="group flex items-center gap-3" onClick={() => setOpen(false)}>
-          <span className="grid h-10 w-10 place-items-center rounded-xl border border-gold/50 bg-panel font-display text-lg font-bold text-gold shadow-sm transition-transform duration-300 group-hover:scale-105">
-            M
+          <span className="h-10 w-10 shrink-0 overflow-hidden rounded-full border-2 border-gold/60 bg-panel shadow-sm transition-transform duration-300 group-hover:scale-105">
+            <img
+              src="/images/abubakar-hero.jpg"
+              alt="Mahar Abubakar"
+              className="h-full w-full object-cover object-center"
+              loading="eager"
+            />
           </span>
           <span className="leading-tight">
             <span className="block font-display text-lg font-bold tracking-wide text-cream">
