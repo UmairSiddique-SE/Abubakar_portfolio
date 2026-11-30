@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { HANDLE, SOCIALS, SQUAD, type Member } from "../data";
 import { toast, useScrollLock } from "../hooks";
 import {
@@ -39,9 +39,7 @@ interface TikTokApiResponse {
   videos: VideoItem[];
 }
 
-type FeedTab = "latest" | "popular" | "embed";
-
-const PAGE_SIZE = 6;
+type FeedTab = "videos" | "embed";
 
 function cleanHandle(h?: string): string {
   return (h || "").replace(/^@+/, "").toLowerCase();
@@ -63,6 +61,117 @@ function defaultProfileFor(member: Member): TikTokProfile {
   };
 }
 
+/* ─── Official TikTok Embed Widget ─── */
+function TikTokEmbedWidget({ uniqueId, profileUrl, nickname, avatar }: {
+  uniqueId: string;
+  profileUrl: string;
+  nickname: string;
+  avatar: string;
+}) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const scriptLoadedRef = useRef(false);
+
+  useEffect(() => {
+    if (!containerRef.current) return;
+    const container = containerRef.current;
+
+    // Clear previous embed content
+    container.innerHTML = "";
+
+    // Create the blockquote element that TikTok embed.js will process
+    const blockquote = document.createElement("blockquote");
+    blockquote.className = "tiktok-embed";
+    blockquote.setAttribute("cite", profileUrl);
+    blockquote.setAttribute("data-unique-id", uniqueId);
+    blockquote.setAttribute("data-embed-type", "creator");
+    blockquote.style.maxWidth = "780px";
+    blockquote.style.minWidth = "288px";
+    blockquote.style.width = "100%";
+    blockquote.style.margin = "0 auto";
+
+    // Fallback content inside blockquote (shown until embed.js processes it)
+    const fallbackSection = document.createElement("section");
+    fallbackSection.style.cssText = "display:flex;flex-direction:column;align-items:center;gap:12px;padding:48px 16px;text-align:center;";
+    fallbackSection.innerHTML = `
+      <img src="${avatar}" alt="${nickname}" style="width:80px;height:80px;border-radius:50%;object-fit:cover;border:2px solid rgba(212,175,90,0.4);" onerror="this.style.display='none'" />
+      <p style="font-size:18px;font-weight:700;">${nickname}</p>
+      <p style="font-size:12px;opacity:0.7;">@${uniqueId}</p>
+      <p style="font-size:13px;opacity:0.6;">Loading TikTok videos...</p>
+      <a href="${profileUrl}" target="_blank" rel="noreferrer" style="display:inline-flex;align-items:center;gap:8px;background:#fe2c55;color:#fff;padding:10px 20px;border-radius:12px;text-decoration:none;font-size:13px;font-weight:700;">
+        ♪ Open @${uniqueId} on TikTok ↗
+      </a>
+    `;
+    blockquote.appendChild(fallbackSection);
+    container.appendChild(blockquote);
+
+    // Load or re-trigger embed.js
+    const loadAndRender = () => {
+      const w = window as unknown as {
+        tiktokEmbed?: { lib?: { render?: (els?: Element[]) => void } };
+      };
+
+      if (w.tiktokEmbed?.lib?.render) {
+        // embed.js already loaded — just re-render
+        w.tiktokEmbed.lib.render([blockquote]);
+      } else if (!scriptLoadedRef.current) {
+        // First load: inject embed.js
+        scriptLoadedRef.current = true;
+        const existingScripts = document.querySelectorAll('script[src*="tiktok.com/embed.js"]');
+        existingScripts.forEach((s) => s.remove());
+
+        const script = document.createElement("script");
+        script.src = "https://www.tiktok.com/embed.js";
+        script.async = true;
+        script.onload = () => {
+          const w2 = window as unknown as {
+            tiktokEmbed?: { lib?: { render?: (els?: Element[]) => void } };
+          };
+          // Give embed.js a moment to initialize
+          setTimeout(() => {
+            w2.tiktokEmbed?.lib?.render?.([blockquote]);
+          }, 300);
+        };
+        document.body.appendChild(script);
+      } else {
+        // Script was loaded before but tiktokEmbed is not ready — re-inject
+        const existingScripts = document.querySelectorAll('script[src*="tiktok.com/embed.js"]');
+        existingScripts.forEach((s) => s.remove());
+        scriptLoadedRef.current = false;
+
+        const script = document.createElement("script");
+        script.src = "https://www.tiktok.com/embed.js";
+        script.async = true;
+        script.onload = () => {
+          scriptLoadedRef.current = true;
+          const w2 = window as unknown as {
+            tiktokEmbed?: { lib?: { render?: (els?: Element[]) => void } };
+          };
+          setTimeout(() => {
+            w2.tiktokEmbed?.lib?.render?.([blockquote]);
+          }, 300);
+        };
+        document.body.appendChild(script);
+      }
+    };
+
+    // Small delay to ensure DOM is ready
+    const timer = setTimeout(loadAndRender, 100);
+
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [uniqueId, profileUrl, nickname, avatar]);
+
+  return (
+    <div
+      ref={containerRef}
+      className="flex min-h-[500px] flex-col items-center justify-center overflow-x-auto"
+      aria-label={`${nickname} TikTok official embed`}
+    />
+  );
+}
+
+/* ─── Video Modal (inline player) ─── */
 function VideoModal({
   video,
   onClose,
@@ -134,10 +243,12 @@ function VideoModal({
   );
 }
 
+/* ─── Main TikTok Live Section ─── */
 export default function TikTokLive() {
   const [selectedSlug, setSelectedSlug] = useState<string>("all");
-  const [tab, setTab] = useState<FeedTab>("latest");
-  const [visibleCount, setVisibleCount] = useState<number>(PAGE_SIZE);
+  // Default to "embed" since server-side API can't reliably fetch TikTok videos
+  const [tab, setTab] = useState<FeedTab>("embed");
+  const [visibleCount, setVisibleCount] = useState<number>(6);
   const [activeVideo, setActiveVideo] = useState<VideoItem | null>(null);
   const [copied, setCopied] = useState(false);
 
@@ -202,26 +313,6 @@ export default function TikTokLive() {
     });
   }, [verifiedCreators, fetchCreatorFeed]);
 
-  // Load TikTok embed.js only when Official Embed tab is active
-  useEffect(() => {
-    if (tab !== "embed") return;
-    const existing = document.querySelector('script[src="https://www.tiktok.com/embed.js"]');
-    if (existing) existing.remove();
-    const script = document.createElement("script");
-    script.src = "https://www.tiktok.com/embed.js";
-    script.async = true;
-    script.onload = () => {
-      const w = window as unknown as {
-        tiktokEmbed?: { lib?: { render?: (els?: Element[]) => void } };
-      };
-      w.tiktokEmbed?.lib?.render?.();
-    };
-    document.body.appendChild(script);
-    return () => {
-      script.remove();
-    };
-  }, [tab, selectedSlug]);
-
   const handleSync = async () => {
     setRefreshing(true);
     if (selectedSlug === "all") {
@@ -253,8 +344,8 @@ export default function TikTokLive() {
         : [selectedMember.handle ? videosByHandle[activeHandle] || [] : []];
 
     const deduped = mergeAndDedupeVideos(lists);
-    return sortVideos(deduped, tab === "popular" ? "popular" : "latest");
-  }, [selectedSlug, verifiedCreators, videosByHandle, selectedMember, activeHandle, tab]);
+    return sortVideos(deduped, "latest");
+  }, [selectedSlug, verifiedCreators, videosByHandle, selectedMember, activeHandle]);
 
   const isLoading =
     selectedSlug === "all"
@@ -266,7 +357,7 @@ export default function TikTokLive() {
       ? verifiedCreators.every((m) => errorByHandle[cleanHandle(m.handle)])
       : Boolean(selectedMember.handle && errorByHandle[activeHandle]);
 
-  const hasEngagementStats = displayedVideos.some((v) => v.views > 0 || v.likes > 0);
+  const activeSource = sourceByHandle[activeHandle] || "fallback";
 
   const copyHandle = async () => {
     const target = selectedMember.handle || HANDLE;
@@ -280,7 +371,14 @@ export default function TikTokLive() {
     }
   };
 
-  const activeSource = sourceByHandle[activeHandle] || "fallback";
+  // Determine the embed handle for Official Embed tab
+  const embedHandle = selectedSlug === "all"
+    ? "funnyvelog607"
+    : cleanHandle(selectedMember.handle) || "";
+
+  const embedProfileUrl = selectedSlug === "all"
+    ? SOCIALS.tiktok
+    : selectedMember.tiktokUrl || "";
 
   return (
     <section id="live" className="relative border-t border-edge bg-coal/35 py-20 sm:py-24">
@@ -409,7 +507,7 @@ export default function TikTokLive() {
                   aria-selected={selectedSlug === "all"}
                   onClick={() => {
                     setSelectedSlug("all");
-                    setVisibleCount(PAGE_SIZE);
+                    setVisibleCount(6);
                   }}
                   className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                     selectedSlug === "all"
@@ -427,7 +525,7 @@ export default function TikTokLive() {
                     aria-selected={selectedSlug === m.slug}
                     onClick={() => {
                       setSelectedSlug(m.slug);
-                      setVisibleCount(PAGE_SIZE);
+                      setVisibleCount(6);
                     }}
                     className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                       selectedSlug === m.slug
@@ -440,13 +538,12 @@ export default function TikTokLive() {
                 ))}
               </div>
 
-              {/* Feed Mode */}
+              {/* Feed Mode Tabs */}
               <div className="flex items-center gap-1 rounded-xl border border-edge bg-ink/40 p-1">
                 {(
                   [
-                    { id: "latest", label: "Latest" },
-                    { id: "popular", label: "Popular" },
-                    { id: "embed", label: "Official Embed" },
+                    { id: "embed" as FeedTab, label: "Official Embed" },
+                    { id: "videos" as FeedTab, label: `Videos (${displayedVideos.length})` },
                   ] as const
                 ).map((t) => (
                   <button
@@ -467,47 +564,45 @@ export default function TikTokLive() {
 
             {/* Content Area */}
             {tab === "embed" ? (
-              <div className="mt-5 flex min-h-[460px] flex-col items-center justify-center overflow-x-auto rounded-2xl border border-edge bg-ink/30 p-4">
-                {selectedMember.tiktokUrl || selectedSlug === "all" ? (
-                  <blockquote
-                    key={displayProfile.uniqueId}
-                    className="tiktok-embed"
-                    cite={displayProfile.profileUrl}
-                    data-unique-id={displayProfile.uniqueId}
-                    data-embed-type="creator"
-                    style={{ maxWidth: "780px", minWidth: "288px", width: "100%", margin: "0 auto" }}
-                  >
-                    <section className="flex flex-col items-center justify-center gap-3 py-12 text-center">
-                      <img
-                        src={displayProfile.avatar}
-                        alt={displayProfile.nickname}
-                        className="h-20 w-20 rounded-full border border-gold/40 object-cover"
-                      />
-                      <p className="font-display text-xl font-bold text-cream">{displayProfile.nickname}</p>
-                      <p className="font-mono text-xs text-gold">@{displayProfile.uniqueId}</p>
-                      <a
-                        href={displayProfile.profileUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="mt-2 inline-flex items-center gap-2 rounded-xl bg-tik px-5 py-2.5 text-xs font-bold text-white"
-                      >
-                        <TikTokIcon className="h-4 w-4" /> Open @{displayProfile.uniqueId} on TikTok
-                      </a>
-                    </section>
-                  </blockquote>
+              <div className="mt-5 rounded-2xl border border-edge bg-ink/30 p-4">
+                {embedHandle ? (
+                  <TikTokEmbedWidget
+                    key={embedHandle}
+                    uniqueId={embedHandle}
+                    profileUrl={embedProfileUrl || `https://www.tiktok.com/@${embedHandle}`}
+                    nickname={displayProfile.nickname}
+                    avatar={displayProfile.avatar}
+                  />
                 ) : (
+                  /* No TikTok handle (e.g., Abdullah) */
                   <div className="py-16 text-center">
                     <p className="font-display text-xl font-bold text-cream">{selectedMember.name}</p>
-                    <p className="mt-2 max-w-md text-sm text-fog">
+                    <p className="mt-2 max-w-md mx-auto text-sm text-fog">
                       No public TikTok handle is currently linked for {selectedMember.name}. Explore his profile or watch the main squad feed on{" "}
                       <a href={SOCIALS.tiktok} target="_blank" rel="noreferrer" className="text-gold underline">
                         {HANDLE}
                       </a>.
                     </p>
+                    <div className="mt-5 flex flex-wrap justify-center gap-3">
+                      <a
+                        href={`/creators/${selectedMember.profileSlug}/`}
+                        className="rounded-xl border border-gold/50 px-5 py-2.5 text-xs font-bold text-gold hover:bg-gold/10"
+                      >
+                        Open {selectedMember.name}&apos;s Profile
+                      </a>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedSlug("all")}
+                        className="rounded-xl bg-tik px-5 py-2.5 text-xs font-bold text-white"
+                      >
+                        View All Squad Videos
+                      </button>
+                    </div>
                   </div>
                 )}
               </div>
-            ) : !selectedMember.handle && selectedSlug !== "all" ? (
+            ) : /* Videos tab — API-driven cards */
+            !selectedMember.handle && selectedSlug !== "all" ? (
               <div className="mt-6 rounded-2xl border border-edge bg-ink/30 px-6 py-14 text-center">
                 <p className="font-display text-2xl font-bold text-cream">{selectedMember.name}</p>
                 <p className="mt-2 text-sm text-fog">
@@ -548,13 +643,19 @@ export default function TikTokLive() {
             ) : displayedVideos.length === 0 ? (
               <div className="mt-6 rounded-2xl border border-edge bg-ink/30 px-6 py-14 text-center">
                 <p className="font-display text-2xl font-bold text-cream">
-                  {hasApiError ? "TikTok feed temporarily unavailable" : "No public videos returned right now"}
+                  {hasApiError ? "TikTok feed temporarily unavailable" : "No videos returned from API"}
                 </p>
                 <p className="mx-auto mt-2 max-w-md text-sm text-fog">
-                  TikTok sometimes restricts automated server requests. You can open{" "}
-                  <span className="font-mono text-gold">@{displayProfile.uniqueId}</span> directly on TikTok or retry syncing.
+                  TikTok restricts automated server requests. Switch to <strong>Official Embed</strong> to see live videos directly from TikTok, or open the profile on TikTok.
                 </p>
                 <div className="mt-6 flex flex-wrap justify-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setTab("embed")}
+                    className="inline-flex items-center gap-2 rounded-xl bg-gold px-5 py-2.5 text-xs font-bold text-[#09090d]"
+                  >
+                    <TikTokIcon className="h-4 w-4" /> Switch to Official Embed
+                  </button>
                   <a
                     href={displayProfile.profileUrl}
                     target="_blank"
@@ -574,12 +675,6 @@ export default function TikTokLive() {
               </div>
             ) : (
               <>
-                {tab === "popular" && !hasEngagementStats && (
-                  <p className="mt-4 rounded-xl border border-edge bg-ink/30 px-3.5 py-2 text-xs text-fog">
-                    Engagement counts were not provided by TikTok for this batch; showing latest verified posts.
-                  </p>
-                )}
-
                 <div className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                   {displayedVideos.slice(0, visibleCount).map((video) => (
                     <article
@@ -656,7 +751,7 @@ export default function TikTokLive() {
                   <div className="mt-6 text-center">
                     <button
                       type="button"
-                      onClick={() => setVisibleCount((c) => c + PAGE_SIZE)}
+                      onClick={() => setVisibleCount((c) => c + 6)}
                       className="rounded-xl border border-gold/50 bg-panel px-6 py-2.5 text-xs font-bold text-gold transition-colors hover:bg-gold hover:text-[#09090d]"
                     >
                       Load More Videos ({displayedVideos.length - visibleCount} remaining)
