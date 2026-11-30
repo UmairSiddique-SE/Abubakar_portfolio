@@ -6,7 +6,9 @@ import {
   CheckIcon,
   CommentIcon,
   CopyIcon,
+  EyeIcon,
   HeartIcon,
+  PlayIcon,
   ShareIcon,
   TikTokIcon,
   VerifiedIcon,
@@ -391,81 +393,116 @@ export default function TikTokLive() {
             </div>
 
             {tab === "videos" && videos.length > 0 ? (
-              <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                 {videos.map((v) => (
                   <article
                     key={v.id}
-                    className="group flex flex-col overflow-hidden rounded-2xl border border-edge bg-ink/60 transition-all hover:-translate-y-1 hover:border-tik/45 hover:shadow-[0_14px_34px_rgba(254,44,85,0.14)]"
+                    className="group flex flex-col overflow-hidden rounded-2xl border border-edge bg-ink/60 transition-all hover:-translate-y-1 hover:border-ice/45 hover:shadow-[0_14px_34px_rgba(37,244,238,0.12)]"
                   >
-                    {/* Always show the official TikTok per-video embed */}
-                    <div className="relative overflow-hidden rounded-t-2xl bg-black" style={{ minHeight: 420 }}>
-                      <iframe
-                        src={v.embedUrl}
-                        title={v.desc || `Mahar Abubakar TikTok video ${v.id}`}
-                        allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
-                        allowFullScreen
+                    <button
+                      type="button"
+                      onClick={() => setActiveVideo(v)}
+                      className="relative aspect-[9/13] w-full overflow-hidden bg-coal text-left"
+                    >
+                      <img
+                        src={v.cover || "/images/abubakar-hero.jpg"}
+                        alt={v.desc}
+                        referrerPolicy="no-referrer"
                         loading="lazy"
-                        scrolling="no"
-                        className="w-full border-0"
-                        style={{ height: 420, display: "block" }}
+                        onError={(e) => {
+                          e.currentTarget.src = "/images/abubakar-hero.jpg";
+                        }}
+                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                       />
-                    </div>
-                    <div className="flex items-center justify-between gap-2 border-t border-edge px-3 py-2.5 text-[11px] font-semibold text-fog">
-                      {v.likes > 0 && (
-                        <span className="inline-flex items-center gap-1 text-tik">
-                          <HeartIcon className="h-3.5 w-3.5" filled />
-                          {formatCount(v.likes)}
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/15 to-transparent" />
+
+                      <div className="absolute left-2.5 top-2.5 flex items-center gap-1 rounded-full bg-black/65 px-2.5 py-1 text-[10px] font-bold text-white backdrop-blur-sm">
+                        <EyeIcon className="h-3 w-3 text-ice" />
+                        {formatCount(v.views)}
+                      </div>
+
+                      {v.duration > 0 && (
+                        <span className="absolute right-2.5 top-2.5 rounded-full bg-black/65 px-2 py-0.5 font-mono text-[10px] font-semibold text-white/90 backdrop-blur-sm">
+                          {formatDuration(v.duration)}
                         </span>
                       )}
-                      {v.comments > 0 && (
-                        <span className="inline-flex items-center gap-1 text-ice">
-                          <CommentIcon className="h-3.5 w-3.5" />
-                          {formatCount(v.comments)}
-                        </span>
-                      )}
-                      {v.shares > 0 && (
-                        <span className="inline-flex items-center gap-1 text-volt">
-                          <ShareIcon className="h-3.5 w-3.5" />
-                          {formatCount(v.shares)}
-                        </span>
-                      )}
+
+                      <span className="absolute left-1/2 top-1/2 grid h-12 w-12 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-tik/90 text-white shadow-[0_0_24px_rgba(254,44,85,0.65)] transition-transform group-hover:scale-110">
+                        <PlayIcon className="ml-0.5 h-5 w-5" />
+                      </span>
+
+                      <p className="absolute bottom-2.5 left-3 right-3 line-clamp-2 text-xs font-medium leading-snug text-white">
+                        {v.desc}
+                      </p>
+                    </button>
+
+                    <div className="flex items-center justify-between gap-2 px-3 py-2.5 text-[11px] font-semibold text-fog">
+                      <span className="inline-flex items-center gap-1 text-tik">
+                        <HeartIcon className="h-3.5 w-3.5" filled />
+                        {formatCount(v.likes)}
+                      </span>
+                      <span className="inline-flex items-center gap-1 text-ice">
+                        <CommentIcon className="h-3.5 w-3.5" />
+                        {formatCount(v.comments)}
+                      </span>
+                      <span className="inline-flex items-center gap-1 text-volt">
+                        <ShareIcon className="h-3.5 w-3.5" />
+                        {formatCount(v.shares)}
+                      </span>
                       <a
                         href={v.url}
                         target="_blank"
                         rel="noreferrer"
-                        className="ml-auto inline-flex items-center gap-1 rounded-lg bg-tik px-3 py-1.5 font-bold text-white"
+                        className="ml-auto rounded-md border border-edge px-2 py-0.5 text-[10px] font-bold text-cream hover:border-ice hover:text-ice"
                       >
-                        <TikTokIcon className="h-3 w-3" /> TikTok
+                        TikTok ↗
                       </a>
                     </div>
                   </article>
                 ))}
               </div>
             ) : (
-              <div className="flex flex-col items-center gap-4">
-                <div className="w-full overflow-hidden rounded-2xl border border-edge bg-white shadow-inner">
-                  <iframe
-                    src={`https://www.tiktok.com/embed/@${profile.uniqueId}`}
-                    title={`${profile.nickname} (@${profile.uniqueId}) Official TikTok Feed`}
-                    className="h-[520px] w-full border-0"
-                    allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
-                    allowFullScreen
-                    loading="lazy"
-                  />
-                </div>
-                <div className="flex flex-wrap items-center justify-between gap-3 w-full px-1 text-xs text-fog">
-                  <span>
-                    Official TikTok embed for <strong className="text-cream">@{profile.uniqueId}</strong>
-                  </span>
-                  <a
-                    target="_blank"
-                    rel="noreferrer"
-                    href={profile.profileUrl}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-tik px-4 py-2 font-display text-xs font-bold text-white shadow-[0_4px_18px_rgba(254,44,85,0.35)] transition-transform hover:-translate-y-0.5"
-                  >
-                    <TikTokIcon className="h-3.5 w-3.5" /> Open @{profile.uniqueId} on TikTok
-                  </a>
-                </div>
+              <div className="flex min-h-[470px] flex-col items-center justify-center overflow-x-auto">
+                <blockquote
+                  className="tiktok-embed"
+                  cite={profile.profileUrl}
+                  data-unique-id={profile.uniqueId}
+                  data-embed-type="creator"
+                  style={{ maxWidth: "780px", minWidth: "288px", width: "100%", margin: "0 auto" }}
+                >
+                  <section className="flex flex-col items-center justify-center gap-4 px-4 py-10 text-center">
+                    <div className="relative">
+                      <span className="absolute -inset-1.5 rounded-full bg-gradient-to-br from-tik to-ice opacity-70 blur-sm" />
+                      <img
+                        src={profile.avatar}
+                        alt={profile.nickname}
+                        referrerPolicy="no-referrer"
+                        onError={(e) => {
+                          e.currentTarget.src = "/images/abubakar-hero.jpg";
+                        }}
+                        className="relative h-24 w-24 rounded-full border-[3px] border-ink object-cover shadow-xl"
+                      />
+                    </div>
+                    <div>
+                      <p className="font-display text-xl font-extrabold text-cream">{profile.nickname}</p>
+                      <p className="mt-0.5 font-mono text-sm text-ice">@{profile.uniqueId}</p>
+                      <p className="mt-1 text-xs text-fog">{profile.bio}</p>
+                    </div>
+                    <p className="max-w-xs text-xs leading-relaxed text-fog">
+                      {loading
+                        ? "TikTok profile aur videos load ho rahi hain..."
+                        : "Official TikTok creator feed aur latest funny videos dekhne ke liye TikTok par open karein."}
+                    </p>
+                    <a
+                      target="_blank"
+                      rel="noreferrer"
+                      href={profile.profileUrl}
+                      className="mt-1 inline-flex items-center gap-2 rounded-xl bg-tik px-6 py-3 font-display text-sm font-bold text-white shadow-[0_6px_28px_rgba(254,44,85,0.45)] transition-transform hover:-translate-y-0.5"
+                    >
+                      <TikTokIcon className="h-4 w-4" /> Open @{profile.uniqueId} on TikTok
+                    </a>
+                  </section>
+                </blockquote>
               </div>
             )}
           </div>
