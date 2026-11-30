@@ -6,9 +6,7 @@ import {
   CheckIcon,
   CommentIcon,
   CopyIcon,
-  EyeIcon,
   HeartIcon,
-  PlayIcon,
   ShareIcon,
   TikTokIcon,
   VerifiedIcon,
@@ -393,69 +391,51 @@ export default function TikTokLive() {
             </div>
 
             {tab === "videos" && videos.length > 0 ? (
-              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
                 {videos.map((v) => (
                   <article
                     key={v.id}
-                    className="group flex flex-col overflow-hidden rounded-2xl border border-edge bg-ink/60 transition-all hover:-translate-y-1 hover:border-ice/45 hover:shadow-[0_14px_34px_rgba(37,244,238,0.12)]"
+                    className="group flex flex-col overflow-hidden rounded-2xl border border-edge bg-ink/60 transition-all hover:-translate-y-1 hover:border-tik/45 hover:shadow-[0_14px_34px_rgba(254,44,85,0.14)]"
                   >
-                    <button
-                      type="button"
-                      onClick={() => setActiveVideo(v)}
-                      className="relative aspect-[9/13] w-full overflow-hidden bg-coal text-left"
-                    >
-                      <img
-                        src={v.cover || "/images/abubakar-hero.jpg"}
-                        alt={v.desc}
-                        referrerPolicy="no-referrer"
+                    {/* Always show the official TikTok per-video embed */}
+                    <div className="relative overflow-hidden rounded-t-2xl bg-black" style={{ minHeight: 420 }}>
+                      <iframe
+                        src={v.embedUrl}
+                        title={v.desc || `Mahar Abubakar TikTok video ${v.id}`}
+                        allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
+                        allowFullScreen
                         loading="lazy"
-                        onError={(e) => {
-                          e.currentTarget.src = "/images/abubakar-hero.jpg";
-                        }}
-                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        scrolling="no"
+                        className="w-full border-0"
+                        style={{ height: 420, display: "block" }}
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/15 to-transparent" />
-
-                      <div className="absolute left-2.5 top-2.5 flex items-center gap-1 rounded-full bg-black/65 px-2.5 py-1 text-[10px] font-bold text-white backdrop-blur-sm">
-                        <EyeIcon className="h-3 w-3 text-ice" />
-                        {formatCount(v.views)}
-                      </div>
-
-                      {v.duration > 0 && (
-                        <span className="absolute right-2.5 top-2.5 rounded-full bg-black/65 px-2 py-0.5 font-mono text-[10px] font-semibold text-white/90 backdrop-blur-sm">
-                          {formatDuration(v.duration)}
+                    </div>
+                    <div className="flex items-center justify-between gap-2 border-t border-edge px-3 py-2.5 text-[11px] font-semibold text-fog">
+                      {v.likes > 0 && (
+                        <span className="inline-flex items-center gap-1 text-tik">
+                          <HeartIcon className="h-3.5 w-3.5" filled />
+                          {formatCount(v.likes)}
                         </span>
                       )}
-
-                      <span className="absolute left-1/2 top-1/2 grid h-12 w-12 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-tik/90 text-white shadow-[0_0_24px_rgba(254,44,85,0.65)] transition-transform group-hover:scale-110">
-                        <PlayIcon className="ml-0.5 h-5 w-5" />
-                      </span>
-
-                      <p className="absolute bottom-2.5 left-3 right-3 line-clamp-2 text-xs font-medium leading-snug text-white">
-                        {v.desc}
-                      </p>
-                    </button>
-
-                    <div className="flex items-center justify-between gap-2 px-3 py-2.5 text-[11px] font-semibold text-fog">
-                      <span className="inline-flex items-center gap-1 text-tik">
-                        <HeartIcon className="h-3.5 w-3.5" filled />
-                        {formatCount(v.likes)}
-                      </span>
-                      <span className="inline-flex items-center gap-1 text-ice">
-                        <CommentIcon className="h-3.5 w-3.5" />
-                        {formatCount(v.comments)}
-                      </span>
-                      <span className="inline-flex items-center gap-1 text-volt">
-                        <ShareIcon className="h-3.5 w-3.5" />
-                        {formatCount(v.shares)}
-                      </span>
+                      {v.comments > 0 && (
+                        <span className="inline-flex items-center gap-1 text-ice">
+                          <CommentIcon className="h-3.5 w-3.5" />
+                          {formatCount(v.comments)}
+                        </span>
+                      )}
+                      {v.shares > 0 && (
+                        <span className="inline-flex items-center gap-1 text-volt">
+                          <ShareIcon className="h-3.5 w-3.5" />
+                          {formatCount(v.shares)}
+                        </span>
+                      )}
                       <a
                         href={v.url}
                         target="_blank"
                         rel="noreferrer"
-                        className="ml-auto rounded-md border border-edge px-2 py-0.5 text-[10px] font-bold text-cream hover:border-ice hover:text-ice"
+                        className="ml-auto inline-flex items-center gap-1 rounded-lg bg-tik px-3 py-1.5 font-bold text-white"
                       >
-                        TikTok ↗
+                        <TikTokIcon className="h-3 w-3" /> TikTok
                       </a>
                     </div>
                   </article>
