@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { SOCIALS, WHATSAPP_DISPLAY, WHATSAPP_URL } from "../data";
+import { SOCIALS, WHATSAPP_CHAT_URL, WHATSAPP_DISPLAY, WHATSAPP_URL } from "../data";
 import { toast } from "../hooks";
 import { validateCollabForm } from "../utils/validation";
 import {
@@ -283,7 +283,7 @@ export function Collab() {
                     Prefer direct chat?{" "}
                     <a
                       className="font-mono text-gold hover:underline"
-                      href={WHATSAPP_URL}
+                      href={WHATSAPP_CHAT_URL}
                       target="_blank"
                       rel="noreferrer"
                     >
@@ -366,7 +366,7 @@ export function Footer() {
             <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-fog">Contact</p>
             <ul className="mt-4 space-y-2.5 text-sm text-fog">
               <li>
-                <a href={WHATSAPP_URL} target="_blank" rel="noreferrer" className="font-mono transition-colors hover:text-gold">
+                <a href={WHATSAPP_CHAT_URL} target="_blank" rel="noreferrer" className="font-mono transition-colors hover:text-gold">
                   {WHATSAPP_DISPLAY}
                 </a>
               </li>
