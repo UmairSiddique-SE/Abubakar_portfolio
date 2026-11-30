@@ -384,7 +384,7 @@ export default function TikTokLive() {
                   >
                     <div className="relative aspect-[9/13] w-full overflow-hidden bg-black">
                       <iframe
-                        src={v.embedUrl || `https://www.tiktok.com/embed/v2/${v.id}`}
+                        src={`https://www.tiktok.com/player/v1/${v.id}?music_info=1&description=1`}
                         title={v.desc || `TikTok video by ${profile.nickname}`}
                         loading="lazy"
                         className="absolute inset-0 h-full w-full border-0"
