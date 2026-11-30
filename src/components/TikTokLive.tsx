@@ -277,6 +277,7 @@ export default function TikTokLive() {
               <div className="relative shrink-0">
                 <span className="absolute -inset-1 rounded-2xl bg-gradient-to-br from-ice via-grape to-tik opacity-75 blur-[3px]" />
                 <img
+                  key={profile.avatar}
                   src={profile.avatar}
                   alt={`${profile.nickname} (@${profile.uniqueId}) TikTok DP`}
                   referrerPolicy="no-referrer"

@@ -44,6 +44,19 @@ function toNumber(val: unknown): number {
   return Number.isFinite(n) && n >= 0 ? n : 0;
 }
 
+function proxyTikTokImage(raw: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed.startsWith("https://")) return trimmed;
+  return `/api/tiktok-image?url=${encodeURIComponent(trimmed)}`;
+}
+
+function extractMetaOgImage(html: string): string {
+  const m1 = html.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i);
+  if (m1?.[1]) return m1[1];
+  const m2 = html.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i);
+  return m2?.[1] || "";
+}
+
 function extractJsonBlock(html: string, scriptId: string): Record<string, any> | null {
   const escapedId = scriptId.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const regex = new RegExp(`<script[^>]*id=["']${escapedId}["'][^>]*>([\\s\\S]*?)<\\/script>`, "i");
@@ -222,21 +235,94 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
           : { profile: null, videos: [] };
 
       if (parsed.profile) {
+        const rawAvatar = parsed.profile.avatar || extractMetaOgImage(html);
         profile = {
           ...fallbackProfile,
           ...parsed.profile,
-          avatar: parsed.profile.avatar || fallbackProfile.avatar,
+          avatar: rawAvatar ? proxyTikTokImage(rawAvatar) : fallbackProfile.avatar,
           bio: parsed.profile.bio || fallbackProfile.bio,
         };
         source = "live";
+      } else {
+        const ogImg = extractMetaOgImage(html);
+        if (ogImg) {
+          profile.avatar = proxyTikTokImage(ogImg);
+        }
       }
       if (parsed.videos.length > 0) {
-        videos = parsed.videos;
+        videos = parsed.videos.map((v) => ({
+          ...v,
+          cover: v.cover ? proxyTikTokImage(v.cover) : "",
+        }));
         source = "live";
       }
     }
   } catch {
     // Fall through to oEmbed check
+  }
+
+  if (source === "fallback" || videos.length === 0) {
+    try {
+      const [infoRes, postsRes] = await Promise.all([
+        fetch(`https://www.tikwm.com/api/user/info?unique_id=${encodeURIComponent(HANDLE)}`, {
+          headers: { Accept: "application/json", "User-Agent": "Mozilla/5.0" },
+        }),
+        fetch(`https://www.tikwm.com/api/user/posts?unique_id=${encodeURIComponent(HANDLE)}&count=12`, {
+          headers: { Accept: "application/json", "User-Agent": "Mozilla/5.0" },
+        }),
+      ]);
+
+      if (infoRes.ok) {
+        const infoJson = (await infoRes.json()) as Record<string, any>;
+        const u = infoJson?.data?.user;
+        const s = infoJson?.data?.stats;
+        if (u) {
+          const rawAvatar = String(u.avatarLarger || u.avatarMedium || u.avatarThumb || "");
+          profile = {
+            ...fallbackProfile,
+            uniqueId: String(u.uniqueId || HANDLE),
+            nickname: String(u.nickname || profile.nickname),
+            avatar: rawAvatar ? proxyTikTokImage(rawAvatar) : profile.avatar,
+            bio: String(u.signature || profile.bio),
+            verified: Boolean(u.verified),
+            following: toNumber(s?.followingCount),
+            followers: toNumber(s?.followerCount),
+            likes: toNumber(s?.heartCount ?? s?.heart),
+            videos: toNumber(s?.videoCount),
+            profileUrl: PROFILE_URL,
+          };
+          source = "live";
+        }
+      }
+
+      if (postsRes.ok) {
+        const postsJson = (await postsRes.json()) as Record<string, any>;
+        const list = postsJson?.data?.videos;
+        if (Array.isArray(list) && list.length > 0) {
+          videos = list.slice(0, 12).map((item: any) => {
+            const id = String(item.video_id || item.id || "");
+            const rawCover = String(item.cover || item.origin_cover || "");
+            return {
+              id,
+              desc: String(item.title || `Mahar Abubakar (@${HANDLE}) TikTok video`),
+              cover: rawCover ? proxyTikTokImage(rawCover) : "",
+              createTime: toNumber(item.create_time),
+              views: toNumber(item.play_count),
+              likes: toNumber(item.digg_count),
+              comments: toNumber(item.comment_count),
+              shares: toNumber(item.share_count),
+              saves: toNumber(item.collect_count),
+              duration: toNumber(item.duration),
+              url: `https://www.tiktok.com/@${HANDLE}/video/${id}`,
+              embedUrl: `https://www.tiktok.com/embed/v2/${id}`,
+            };
+          }).filter((v) => Boolean(v.id));
+          if (videos.length > 0) source = "live";
+        }
+      }
+    } catch {
+      // Fall through to oEmbed check
+    }
   }
 
   if (source === "fallback") {
