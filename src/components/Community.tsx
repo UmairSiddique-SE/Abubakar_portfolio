@@ -10,16 +10,11 @@ export function Collab() {
 
   const whatsappMessage = [
     "Assalamualaikum Mahar Squad!",
-    "",
-    "I would like to contact you.",
-    `Name: ${name.trim() || "Not provided"}`,
-    `City: ${city.trim() || "Not provided"}`,
+    `Name: ${name.trim()}`,
+    `City: ${city.trim()}`,
     purpose.trim() ? `Purpose: ${purpose.trim()}` : "",
     "",
-    "Message:",
-    message.trim() || "Assalamualaikum",
-    "",
-    "Thank you!"
+    `Message: ${message.trim()}`
   ].filter(Boolean).join("\n");
 
   const sendWhatsApp = (event: React.FormEvent<HTMLFormElement>) => {
@@ -58,7 +53,7 @@ export function Collab() {
                 Contact the Mahar Squad
               </h3>
               <p className="mt-2 max-w-sm text-center text-sm leading-relaxed text-fog">
-                Fill in your details. Your complete VIP message will be prepared automatically for WhatsApp.
+                Add your details and send a direct message to the Mahar Squad on WhatsApp.
               </p>
 
               <form onSubmit={sendWhatsApp} className="mt-7 w-full max-w-md space-y-4">
