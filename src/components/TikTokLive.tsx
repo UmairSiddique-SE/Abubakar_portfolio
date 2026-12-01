@@ -285,7 +285,7 @@ export default function TikTokLive() {
                       img.src = "/images/abubakar-hero.jpg";
                     }
                   }}
-                  className="relative h-24 w-24 rounded-2xl border-2 border-ink object-cover shadow-lg sm:h-28 sm:w-28"
+                  className="relative h-20 w-20 rounded-2xl border-2 border-ink object-cover shadow-lg"
                 />
               </div>
               <div className="min-w-0">
