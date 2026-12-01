@@ -1,7 +1,17 @@
-import { SOCIALS, WHATSAPP_CHAT_URL, WHATSAPP_DISPLAY, WHATSAPP_URL } from "../data";
+import { useState } from "react";
+import { SOCIALS, WHATSAPP_CHAT_URL, WHATSAPP_URL } from "../data";
 import { MailIcon, MapPinIcon, PlayIcon, TikTokIcon } from "./Icons";
 
 export function Collab() {
+  const [message, setMessage] = useState("");
+
+  const sendWhatsApp = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const text = encodeURIComponent(message.trim());
+    const url = text ? `${WHATSAPP_CHAT_URL}?text=${text}` : WHATSAPP_CHAT_URL;
+    window.open(url, "_blank", "noopener,noreferrer");
+  };
+
   return (
     <section id="collab" className="border-t border-edge bg-coal/40 py-20 sm:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -16,9 +26,6 @@ export function Collab() {
               </h2>
               <p className="mt-4 max-w-md text-base leading-relaxed text-fog">
                 For brand campaigns, shoutouts, event appearances, or creative collaborations in Punjab and beyond, reach out directly to our management team on WhatsApp.
-              </p>
-              <p className="mt-6 font-mono text-sm font-semibold text-cream">
-                Official Business WhatsApp: {WHATSAPP_DISPLAY}
               </p>
               <div className="mt-8 flex flex-wrap items-center gap-3">
                 {[
@@ -52,17 +59,25 @@ export function Collab() {
                 Let’s talk on WhatsApp
               </h3>
               <p className="mt-2 max-w-sm text-sm leading-relaxed text-fog">
-                Tap the button below to open our official WhatsApp chat. No extra form or message box needed.
+                Write your message below and send it directly to our team on WhatsApp.
               </p>
-              <a
-                href={WHATSAPP_CHAT_URL}
-                target="_blank"
-                rel="noreferrer"
-                className="mt-7 inline-flex min-h-12 w-full max-w-sm items-center justify-center gap-2 rounded-xl bg-[#25D366] px-6 py-3.5 text-sm font-bold text-[#062b16] shadow-sm transition-all hover:-translate-y-0.5 hover:bg-[#20c45e] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#25D366]"
-              >
-                <span>Open WhatsApp Chat</span>
-              </a>
-              <p className="mt-4 text-xs text-fog">{WHATSAPP_DISPLAY}</p>
+              <form onSubmit={sendWhatsApp} className="mt-7 w-full max-w-sm space-y-3">
+                <label htmlFor="whatsapp-message" className="sr-only">Your message</label>
+                <textarea
+                  id="whatsapp-message"
+                  value={message}
+                  onChange={(event) => setMessage(event.target.value)}
+                  rows={4}
+                  placeholder="Type your message..."
+                  className="w-full resize-y rounded-xl border border-edge bg-panel px-4 py-3 text-left text-sm text-cream placeholder:text-fog/60 outline-none transition-colors focus:border-[#25D366] focus:ring-2 focus:ring-[#25D366]/20"
+                />
+                <button
+                  type="submit"
+                  className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#25D366] px-6 py-3.5 text-sm font-bold text-[#062b16] shadow-sm transition-all hover:-translate-y-0.5 hover:bg-[#20c45e] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#25D366]"
+                >
+                  <span>Send by WhatsApp</span>
+                </button>
+              </form>
             </div>
           </div>
         </div>
