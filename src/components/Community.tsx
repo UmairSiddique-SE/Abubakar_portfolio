@@ -43,24 +43,9 @@ export function Collab() {
               <p className="mt-4 max-w-md text-base leading-relaxed text-fog">
                 For brand campaigns, shoutouts, event appearances, or creative collaborations in Punjab and beyond, reach out directly to our management team on WhatsApp.
               </p>
-              <div className="mt-8 flex flex-wrap items-center gap-3">
-                {[
-                  { href: SOCIALS.tiktok, icon: TikTokIcon, label: "Official TikTok" },
-                  { href: "#live", icon: PlayIcon, label: "Squad Video Feed" },
-                ].map((s) => (
-                  <a
-                    key={s.label}
-                    href={s.href}
-                    aria-label={s.label}
-                    className="grid h-11 w-11 place-items-center rounded-xl border border-edge bg-ink/40 text-fog transition-colors hover:border-gold/50 hover:text-gold"
-                  >
-                    <s.icon />
-                  </a>
-                ))}
-                <span className="rounded-full border border-mint/35 bg-mint/10 px-4 py-2 text-[11px] font-bold text-mint">
-                  Reply within 48h
-                </span>
-              </div>
+              <span className="mt-8 inline-flex rounded-full border border-mint/35 bg-mint/10 px-4 py-2 text-[11px] font-bold text-mint">
+                Reply within 48h
+              </span>
             </div>
 
             <div className="flex flex-col items-center justify-center border-t border-edge bg-ink/25 p-8 sm:p-10 lg:border-l lg:border-t-0">
@@ -128,12 +113,6 @@ export function Collab() {
                   />
                 </label>
 
-                <div className="rounded-xl border border-gold/25 bg-panel/80 p-4 text-left">
-                  <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-gold">
-                    Your VIP WhatsApp message · Auto preview
-                  </p>
-                  <pre className="mt-3 whitespace-pre-wrap break-words font-sans text-xs leading-relaxed text-fog">{whatsappMessage}</pre>
-                </div>
 
                 <button
                   type="submit"
