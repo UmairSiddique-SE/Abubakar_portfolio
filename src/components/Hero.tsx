@@ -10,38 +10,42 @@ export default function Hero() {
         <div className="absolute bottom-0 right-1/5 h-[420px] w-[420px] rounded-full bg-tik/7 blur-[140px] animate-blob-slow" />
       </div>
 
-      <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 pb-16 pt-10 sm:px-6 lg:grid-cols-[1.15fr_0.85fr] lg:gap-12 lg:px-8 lg:pb-24 lg:pt-16">
+      <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 pb-14 pt-8 sm:px-6 sm:pt-12 lg:grid-cols-[1.22fr_0.78fr] lg:gap-12 lg:px-8 lg:pb-24 lg:pt-16">
         {/* Left — Editorial Introduction */}
-        <div className="relative z-10 text-center lg:text-left">
-          <div data-reveal className="mb-5 flex flex-wrap items-center justify-center gap-2.5 lg:justify-start">
-            <span className="inline-flex items-center gap-2 rounded-full border border-gold/40 bg-gold/10 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.2em] text-gold">
+        <div className="relative z-10 min-w-0 text-center lg:text-left">
+          <div data-reveal className="mb-4 flex flex-wrap items-center justify-center gap-2.5 lg:justify-start">
+            <span className="inline-flex items-center gap-2 rounded-full border border-gold/40 bg-gold/10 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-gold sm:px-4 sm:tracking-[0.2em]">
               <span className="h-1.5 w-1.5 rounded-full bg-gold animate-pulse-dot" /> Official Creator Platform
             </span>
             <a
               href={SOCIALS.tiktok}
               target="_blank"
               rel="noreferrer"
-              className="rounded-full border border-edge bg-panel px-4 py-1.5 font-mono text-xs font-semibold text-fog transition-colors hover:border-gold/50 hover:text-gold"
+              className="rounded-full border border-edge bg-panel px-3.5 py-1.5 font-mono text-xs font-semibold text-fog transition-colors hover:border-gold/50 hover:text-gold sm:px-4"
             >
               {HANDLE}
             </a>
           </div>
 
-          <p data-reveal className="font-urdu text-4xl leading-loose text-gold/90 sm:text-5xl" dir="rtl">
-            ابوبکر مہر
+          <p
+            data-reveal
+            lang="ur"
+            dir="rtl"
+            className="font-urdu py-1 text-[clamp(1.9rem,5.2vw,2.75rem)] leading-[2.25] text-gold"
+          >
+            مہر ابوبکر
           </p>
 
           <h1
             data-reveal
-            className="mt-1 font-display text-[clamp(3.6rem,10vw,6.5rem)] font-bold leading-[0.96] tracking-tight text-cream"
+            className="mt-1 whitespace-nowrap font-display text-[clamp(2.1rem,8.8vw,4.5rem)] font-bold leading-[1.06] tracking-tight text-cream lg:text-[clamp(3rem,4.9vw,4.3rem)] xl:text-[4.85rem]"
           >
-            Mahar{" "}
-            <span className="block italic font-semibold grad-text">Abubakar</span>
+            Mahar <span className="italic font-semibold grad-text">Abubakar</span>
           </h1>
 
           <p
             data-reveal
-            className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-fog sm:text-lg lg:mx-0"
+            className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-fog sm:mt-6 sm:text-lg lg:mx-0"
           >
             Pakistani TikTok star &amp; comedy creator from Punjab, Pakistan. Watch original funny videos, explore the complete{" "}
             <strong className="font-semibold text-cream">Mahar Squad</strong>, and connect for brand collaborations.
@@ -49,27 +53,27 @@ export default function Hero() {
 
           <div
             data-reveal
-            className="mt-8 flex flex-wrap items-center justify-center gap-3.5 lg:justify-start"
+            className="mt-7 flex flex-wrap items-center justify-center gap-3 sm:mt-8 sm:gap-3.5 lg:justify-start"
           >
             <a
               href={SOCIALS.tiktok}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-2.5 rounded-xl bg-tik px-6 py-3.5 text-sm font-bold text-white shadow-md transition-all hover:-translate-y-0.5 hover:opacity-95"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-tik px-5 py-3 text-sm font-bold text-white shadow-md transition-all hover:-translate-y-0.5 hover:opacity-95 sm:px-6 sm:py-3.5"
             >
               <TikTokIcon className="h-4 w-4" />
               Follow on TikTok
             </a>
             <a
               href="#live"
-              className="inline-flex items-center gap-2.5 rounded-xl border border-gold/50 bg-panel px-6 py-3.5 text-sm font-bold text-cream transition-all hover:-translate-y-0.5 hover:border-gold hover:text-gold"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-gold/50 bg-panel px-5 py-3 text-sm font-bold text-cream transition-all hover:-translate-y-0.5 hover:border-gold hover:text-gold sm:px-6 sm:py-3.5"
             >
               <PlayIcon className="h-4 w-4 text-gold" />
               Explore Videos
             </a>
             <a
               href="#squad"
-              className="inline-flex items-center gap-2 rounded-xl border border-edge bg-panel/60 px-5 py-3.5 text-sm font-semibold text-fog transition-colors hover:border-gold/40 hover:text-cream"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-edge bg-panel/60 px-5 py-3 text-sm font-semibold text-fog transition-colors hover:border-gold/40 hover:text-cream sm:py-3.5"
             >
               <UsersIcon className="h-4 w-4" />
               Mahar Squad
@@ -78,7 +82,7 @@ export default function Hero() {
 
           <div
             data-reveal
-            className="mt-10 flex items-center justify-center gap-4 border-t border-edge/80 pt-7 lg:justify-start"
+            className="mt-9 flex items-center justify-center gap-4 border-t border-edge/80 pt-6 sm:mt-10 sm:pt-7 lg:justify-start"
           >
             <div className="flex -space-x-3">
               {SQUAD.map((m) => (
@@ -99,7 +103,7 @@ export default function Hero() {
         </div>
 
         {/* Right — Classical Editorial Portrait Frame */}
-        <div data-reveal className="profile-float relative z-10 mx-auto w-full max-w-[360px] sm:max-w-[400px]">
+        <div data-reveal className="profile-float relative z-10 mx-auto w-full max-w-[320px] sm:max-w-[360px] lg:max-w-[390px]">
           <div className="profile-frame relative rounded-[2rem] border border-gold/35 bg-panel p-2.5 shadow-[0_24px_70px_rgba(0,0,0,0.28)]">
             <div className="relative aspect-[4/5] overflow-hidden rounded-[1.5rem] bg-coal">
               <img

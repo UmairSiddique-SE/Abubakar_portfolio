@@ -314,7 +314,7 @@ export default function TikTokLive() {
 
         <div className="mx-auto mt-12 grid max-w-6xl gap-6 lg:grid-cols-[330px_minmax(0,1fr)]">
           {/* ——— VIP Original TikTok Profile Card ——— */}
-          <aside data-reveal className="h-fit rounded-3xl border border-edge bg-panel/85 p-6 shadow-2xl sm:p-7">
+          <aside data-reveal className="h-fit min-w-0 rounded-3xl border border-edge bg-panel/85 p-5 shadow-2xl sm:p-7">
             <div className="flex items-center justify-between gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-mint/30 bg-mint/10 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-mint">
                 <span className="h-1.5 w-1.5 rounded-full bg-mint animate-pulse" />
@@ -415,7 +415,7 @@ export default function TikTokLive() {
           </aside>
 
           {/* ——— Right Panel: Original TikTok Videos + Official Embed ——— */}
-          <div data-reveal className="min-h-[560px] overflow-hidden rounded-3xl border border-edge bg-panel/75 p-4 shadow-[0_24px_80px_rgba(0,0,0,0.35)] sm:p-6">
+          <div data-reveal className="min-w-0 min-h-[560px] overflow-hidden rounded-3xl border border-edge bg-panel/75 p-4 shadow-[0_24px_80px_rgba(0,0,0,0.35)] sm:p-6">
             <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-edge pb-4">
               <div>
                 <p className="font-display text-base font-bold text-cream">Original TikTok Feed ({videos.length} videos)</p>

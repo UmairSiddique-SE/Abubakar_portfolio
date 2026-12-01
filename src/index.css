@@ -63,13 +63,18 @@
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 88px;
+  overflow-x: clip;
+  overscroll-behavior-y: contain;
 }
 
 body {
+  min-height: 100dvh;
   background: var(--color-ink);
   color: var(--color-cream);
   font-family: var(--font-body);
-  overflow-x: hidden;
+  overflow-x: clip;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
   transition: background-color 0.25s ease, color 0.25s ease;
 }
 
@@ -147,16 +152,7 @@ body {
   50% { transform: translateY(-7px); }
 }
 
-/* Native page scrolling stays smooth and touch-friendly */
-html {
-  scroll-behavior: smooth;
-  scroll-padding-top: 88px;
-  overscroll-behavior-y: contain;
-}
-body {
-  -webkit-overflow-scrolling: touch;
-  overscroll-behavior-y: contain;
-}
+/* Native touch-friendly scrolling */
 
 
 .no-scrollbar::-webkit-scrollbar { display: none; }

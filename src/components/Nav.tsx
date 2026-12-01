@@ -69,8 +69,8 @@ export default function Nav() {
         className="absolute left-0 top-0 h-[2px] grad-brand transition-[width] duration-150"
         style={{ width: `${progress * 100}%` }}
       />
-      <nav aria-label="Primary" className="mx-auto flex h-[74px] max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-        <a href="#home" className="group flex items-center gap-3" onClick={() => setOpen(false)}>
+      <nav aria-label="Primary" className="mx-auto flex h-[74px] max-w-7xl items-center justify-between gap-2 px-4 sm:gap-4 sm:px-6 lg:px-8">
+        <a href="#home" className="group flex min-w-0 items-center gap-2.5 sm:gap-3" onClick={() => setOpen(false)}>
           <span className="h-10 w-10 shrink-0 overflow-hidden rounded-full border-2 border-gold/60 bg-panel shadow-sm transition-transform duration-300 group-hover:scale-105">
             <img
               src="/images/abubakar-hero.jpg"
@@ -79,11 +79,11 @@ export default function Nav() {
               loading="eager"
             />
           </span>
-          <span className="leading-tight">
-            <span className="block font-display text-lg font-bold tracking-wide text-cream">
+          <span className="min-w-0 leading-tight">
+            <span className="block truncate font-display text-base font-bold tracking-wide text-cream sm:text-lg">
               Abubakar Mahar
             </span>
-            <span className="block text-[10px] font-semibold uppercase tracking-[0.26em] text-fog">
+            <span className="block truncate text-[9px] font-semibold uppercase tracking-[0.2em] text-fog sm:text-[10px] sm:tracking-[0.26em]">
               Official Creator Hub
             </span>
           </span>
