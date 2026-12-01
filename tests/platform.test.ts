@@ -203,4 +203,9 @@ test("SEO files: single Google verification tag, valid sitemap & robots.txt, FAQ
   const robots = fs.readFileSync(path.join(process.cwd(), "public", "robots.txt"), "utf8");
   assert.ok(robots.includes("Sitemap: https://mahar-abubakar.vercel.app/sitemap.xml"));
   assert.ok(FAQS.length >= 4);
+
+  assert.ok(indexHtml.includes("https://mahar-abubakar.vercel.app/images/og-preview.jpg"));
+  const ogImgPath = path.join(process.cwd(), "public", "images", "og-preview.jpg");
+  assert.equal(fs.existsSync(ogImgPath), true);
+  assert.ok(fs.statSync(ogImgPath).size < 300 * 1024, "og-preview.jpg must be under 300 KB for WhatsApp previews");
 });
