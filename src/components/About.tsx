@@ -17,7 +17,7 @@ export default function About() {
 
         <div data-reveal className="space-y-4 rounded-3xl border border-edge bg-panel p-7 shadow-md sm:p-9">
           <p className="text-base leading-relaxed text-cream/90 sm:text-lg">
-            Mahar Abubakar (<span className="font-mono text-gold">{HANDLE}</span>) is a Pakistani TikTok star and comedy creator from Punjab, Pakistan. Known for his funny videos, desi comedy skits, and energetic vlogs, he leads the Mahar Squad alongside his creative team.
+            Abubakar Mahar (<span className="font-mono text-gold">{HANDLE}</span>) is a Pakistani TikTok star and comedy creator from Punjab, Pakistan. Known for his funny videos, desi comedy skits, and energetic vlogs, he leads the Mahar Squad alongside his creative team.
           </p>
           <p className="text-sm leading-relaxed text-fog">
             This official platform brings together his live TikTok profile, squad video feed, individual creator profiles, and direct brand collaboration contact in one verified place.

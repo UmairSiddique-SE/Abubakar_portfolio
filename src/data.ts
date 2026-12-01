@@ -51,7 +51,7 @@ export const SQUAD: Member[] = [
   {
     slug: "abubakar",
     profileSlug: "mahar-abubakar",
-    name: "Mahar Abubakar",
+    name: "Abubakar Mahar",
     role: "Captain · Face & Ideas",
     handle: "@funnyvelog607",
     tiktokUrl: "https://www.tiktok.com/@funnyvelog607",
@@ -136,19 +136,19 @@ export const SQUAD: Member[] = [
 
 export const FAQS = [
   {
-    q: "What is Mahar Abubakar's official TikTok ID?",
-    a: "Mahar Abubakar's official TikTok ID is @funnyvelog607 (https://www.tiktok.com/@funnyvelog607), where he posts funny videos, desi comedy skits, and Mahar Squad vlogs.",
+    q: "What is Abubakar Mahar's official TikTok ID?",
+    a: "Abubakar Mahar's official TikTok ID is @funnyvelog607 (https://www.tiktok.com/@funnyvelog607), where he posts funny videos, desi comedy skits, and Mahar Squad vlogs.",
   },
   {
-    q: "Where can I watch Mahar Abubakar's funny TikTok videos?",
-    a: "You can watch Mahar Abubakar's latest funny TikTok videos directly on his official website https://mahar-abubakar.vercel.app/ or on his official TikTok profile @funnyvelog607.",
+    q: "Where can I watch Abubakar Mahar's funny TikTok videos?",
+    a: "You can watch Abubakar Mahar's latest funny TikTok videos directly on his official website https://mahar-abubakar.vercel.app/ or on his official TikTok profile @funnyvelog607.",
   },
   {
-    q: "Who is Mahar Abubakar and what is Mahar Squad?",
-    a: "Mahar Abubakar is a Pakistani TikTok star and comedy creator from Punjab, Pakistan. He leads the Mahar Squad alongside Raja Umair (@umair70320), Mahar Ilyas (@maharilyas44), Mahar Abdullah, and Raja Mujtaba (@mujtabahadii416).",
+    q: "Who is Abubakar Mahar and what is Mahar Squad?",
+    a: "Abubakar Mahar is a Pakistani TikTok star and comedy creator from Punjab, Pakistan. He leads the Mahar Squad alongside Raja Umair (@umair70320), Mahar Ilyas (@maharilyas44), Mahar Abdullah, and Raja Mujtaba (@mujtabahadii416).",
   },
   {
-    q: "How can brands collaborate with Mahar Abubakar and Mahar Squad?",
+    q: "How can brands collaborate with Abubakar Mahar and Mahar Squad?",
     a: "Brands and event organizers can submit a proposal in the Collaboration section below or message directly on the official business WhatsApp (+92 324 1082964). Mahar Ilyas manages brand partnerships and scheduling.",
   },
 ];
