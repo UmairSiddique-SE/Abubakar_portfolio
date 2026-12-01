@@ -1,25 +1,18 @@
 import { useState } from "react";
-import { SOCIALS, WHATSAPP_CHAT_URL, WHATSAPP_URL } from "../data";
+import { SOCIALS, WHATSAPP_URL, buildWhatsAppMessage } from "../data";
 import { MailIcon, MapPinIcon, PlayIcon, TikTokIcon } from "./Icons";
 
 export function Collab() {
   const [name, setName] = useState("");
   const [city, setCity] = useState("");
   const [purpose, setPurpose] = useState("");
-  const [message, setMessage] = useState("Assalamualaikum");
+  const [message, setMessage] = useState("");
 
-  const whatsappMessage = [
-    "Assalamualaikum Mahar Squad!",
-    `Name: ${name.trim()}`,
-    `City: ${city.trim()}`,
-    purpose.trim() ? `Purpose: ${purpose.trim()}` : "",
-    "",
-    `Message: ${message.trim()}`
-  ].filter(Boolean).join("\n");
+  const whatsappMessage = buildWhatsAppMessage({ name, city, purpose, message });
 
   const sendWhatsApp = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const url = `${WHATSAPP_CHAT_URL}?text=${encodeURIComponent(whatsappMessage)}`;
+    const url = `${WHATSAPP_URL}?text=${encodeURIComponent(whatsappMessage)}`;
     window.open(url, "_blank", "noopener,noreferrer");
   };
 
@@ -103,7 +96,7 @@ export function Collab() {
                     value={message}
                     onChange={(event) => setMessage(event.target.value)}
                     rows={3}
-                    placeholder="Assalamualaikum..."
+                    placeholder="Apna paigham likhein..."
                     className="mt-2 w-full resize-y rounded-xl border border-edge bg-panel px-4 py-3 text-left text-sm text-cream placeholder:text-fog/60 outline-none transition-colors focus:border-[#25D366] focus:ring-2 focus:ring-[#25D366]/20"
                   />
                 </label>
