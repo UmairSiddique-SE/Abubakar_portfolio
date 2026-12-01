@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 
-import { FAQS, HANDLE, SQUAD } from "../src/data.ts";
+import { FAQS, HANDLE, SQUAD, buildWhatsAppMessage, WHATSAPP_URL } from "../src/data.ts";
 import {
   formatCount,
   isValidVideo,
@@ -15,6 +15,18 @@ import {
 import { deduplicateVideos, normalizeHandle } from "../api/tiktok.ts";
 import { isAllowedTikTokImageUrl } from "../api/tiktok-image.ts";
 
+test("WhatsApp contact message is clean and URL has exactly one text parameter", () => {
+  const message = buildWhatsAppMessage({
+    name: "Hafiz Muhammad Umair Siddique",
+    city: "lahore",
+    purpose: "shooting",
+    message: "Assalamualaikum mahar g kesy ho",
+  });
+  assert.equal(message, "Assalamualaikum Mahar Squad!\n\nName: Hafiz Muhammad Umair Siddique\nCity: lahore\nPurpose: shooting\nMessage: Assalamualaikum mahar g kesy ho");
+  const url = new URL(WHATSAPP_URL + "?text=" + encodeURIComponent(message));
+  assert.equal(url.searchParams.getAll("text").length, 1);
+  assert.equal(message.includes("get in touch."), false);
+});
 test("SQUAD configuration has 5 unique members and valid creator pages", () => {
   assert.equal(SQUAD.length, 5);
   assert.equal(HANDLE, "@funnyvelog607");
