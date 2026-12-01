@@ -288,7 +288,7 @@ function parseFromSigiState(
     });
   }
 
-  return { profile, videos: deduplicateVideos(videos).slice(0, 12) };
+  return { profile, videos: deduplicateVideos(videos).slice(0, 18) };
 }
 
 export default async function handler(req: IncomingMessage, res: ServerResponse) {
