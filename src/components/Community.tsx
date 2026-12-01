@@ -152,11 +152,6 @@ export function Footer() {
             <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-fog">Contact</p>
             <ul className="mt-4 space-y-2.5 text-sm text-fog">
               <li>
-                <a href={WHATSAPP_CHAT_URL} target="_blank" rel="noreferrer" className="font-mono transition-colors hover:text-gold">
-                  {WHATSAPP_DISPLAY}
-                </a>
-              </li>
-              <li>
                 <a href="#collab" className="transition-colors hover:text-gold">
                   Brand collaborations
                 </a>
