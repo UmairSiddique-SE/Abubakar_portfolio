@@ -1,93 +1,12 @@
-import { useState } from "react";
 import { SOCIALS, WHATSAPP_CHAT_URL, WHATSAPP_DISPLAY, WHATSAPP_URL } from "../data";
-import { toast } from "../hooks";
-import { validateCollabForm } from "../utils/validation";
-import {
-  CheckIcon,
-  CopyIcon,
-  MailIcon,
-  MapPinIcon,
-  PlayIcon,
-  SendIcon,
-  TikTokIcon,
-} from "./Icons";
-
-const COLLAB_TYPES = [
-  "Brand Deal",
-  "Shoutout",
-  "Event / Meetup",
-  "Squad Application",
-  "Other Inquiry",
-];
+import { MapPinIcon, PlayIcon, TikTokIcon } from "./Icons";
 
 export function Collab() {
-  const [form, setForm] = useState({
-    name: "",
-    email: "",
-    brand: "",
-    type: COLLAB_TYPES[0],
-    message: "",
-    website: "", // honeypot anti-spam
-  });
-  const [error, setError] = useState("");
-  const [sending, setSending] = useState(false);
-  const [done, setDone] = useState(false);
-  const [lastSubmitAt, setLastSubmitAt] = useState(0);
-
-  const set =
-    (k: keyof typeof form) =>
-    (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
-      setForm((f) => ({ ...f, [k]: e.target.value }));
-
-  const submit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const now = Date.now();
-    if (now - lastSubmitAt < 5000) {
-      setError("Please wait a few seconds before submitting again.");
-      return;
-    }
-
-    const validationError = validateCollabForm(form);
-    if (validationError) {
-      setError(validationError);
-      return;
-    }
-
-    setError("");
-    setSending(true);
-    setLastSubmitAt(now);
-
-    const text = encodeURIComponent(
-      `*Mahar Abubakar — ${form.type}*\nName: ${form.name.trim()}\nEmail: ${form.email.trim()}\nBrand: ${form.brand.trim() || "N/A"}\n\nProposal:\n${form.message.trim()}`
-    );
-
-    const popup = window.open(`${WHATSAPP_URL}?text=${text}`, "_blank", "noopener,noreferrer");
-    window.setTimeout(() => {
-      setSending(false);
-      if (!popup) {
-        setError("Pop-up blocked by browser. Please use the direct WhatsApp link below.");
-        return;
-      }
-      setDone(true);
-      toast("WhatsApp proposal draft opened");
-    }, 350);
-  };
-
-  const copyWhatsApp = async () => {
-    try {
-      await navigator.clipboard.writeText(WHATSAPP_DISPLAY);
-      toast("WhatsApp number copied");
-    } catch {
-      toast(WHATSAPP_DISPLAY);
-    }
-  };
-
   return (
     <section id="collab" className="border-t border-edge bg-coal/40 py-20 sm:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="overflow-hidden rounded-[2rem] border border-edge bg-panel shadow-xl">
           <div className="grid lg:grid-cols-2">
-            {/* Left — Editorial Pitch */}
             <div className="p-8 sm:p-12">
               <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-gold">
                 Community &amp; Collaboration
@@ -96,202 +15,54 @@ export function Collab() {
                 Partner with the <span className="italic grad-text">Mahar Squad</span>
               </h2>
               <p className="mt-4 max-w-md text-base leading-relaxed text-fog">
-                For brand campaigns, shoutouts, event appearances, or creative collaborations in Punjab and beyond, reach out directly to our management team.
+                For brand campaigns, shoutouts, event appearances, or creative collaborations in Punjab and beyond, reach out directly to our management team on WhatsApp.
               </p>
-
-              <div className="mt-8 space-y-4">
-                <button
-                  type="button"
-                  onClick={copyWhatsApp}
-                  className="group flex w-full max-w-md items-center justify-between gap-3 rounded-2xl border border-edge bg-ink/40 px-5 py-4 text-left transition-colors hover:border-gold/50"
-                >
-                  <span>
-                    <span className="block text-[10px] font-bold uppercase tracking-widest text-fog">
-                      Official Business WhatsApp
-                    </span>
-                    <span className="font-mono text-sm font-semibold text-cream">{WHATSAPP_DISPLAY}</span>
-                  </span>
-                  <CopyIcon className="h-4 w-4 text-fog transition-colors group-hover:text-gold" />
-                </button>
-
-                <div className="flex flex-wrap items-center gap-3">
-                  {[
-                    { href: SOCIALS.tiktok, icon: TikTokIcon, label: "Official TikTok" },
-                    { href: "#live", icon: PlayIcon, label: "Squad Video Feed" },
-                    { href: WHATSAPP_URL, icon: MailIcon, label: "WhatsApp Chat" },
-                  ].map((s) => (
-                    <a
-                      key={s.label}
-                      href={s.href}
-                      {...(s.href.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})}
-                      aria-label={s.label}
-                      className="grid h-11 w-11 place-items-center rounded-xl border border-edge bg-ink/40 text-fog transition-colors hover:border-gold/50 hover:text-gold"
-                    >
-                      <s.icon />
-                    </a>
-                  ))}
-                  <span className="rounded-full border border-mint/35 bg-mint/10 px-4 py-2 text-[11px] font-bold text-mint">
-                    Reply within 48h
-                  </span>
-                </div>
+              <p className="mt-6 font-mono text-sm font-semibold text-cream">
+                Official Business WhatsApp: {WHATSAPP_DISPLAY}
+              </p>
+              <div className="mt-8 flex flex-wrap items-center gap-3">
+                {[
+                  { href: SOCIALS.tiktok, icon: TikTokIcon, label: "Official TikTok" },
+                  { href: "#live", icon: PlayIcon, label: "Squad Video Feed" },
+                  { href: WHATSAPP_URL, icon: TikTokIcon, label: "WhatsApp Chat" },
+                ].map((s) => (
+                  <a
+                    key={s.label}
+                    href={s.href}
+                    {...(s.href.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})}
+                    aria-label={s.label}
+                    className="grid h-11 w-11 place-items-center rounded-xl border border-edge bg-ink/40 text-fog transition-colors hover:border-gold/50 hover:text-gold"
+                  >
+                    <s.icon />
+                  </a>
+                ))}
+                <span className="rounded-full border border-mint/35 bg-mint/10 px-4 py-2 text-[11px] font-bold text-mint">
+                  Reply within 48h
+                </span>
               </div>
             </div>
 
-            {/* Right — Validated Form */}
-            <div className="border-t border-edge bg-ink/25 p-8 sm:p-12 lg:border-l lg:border-t-0">
-              {done ? (
-                <div className="flex h-full flex-col items-center justify-center py-12 text-center">
-                  <span className="grid h-16 w-16 animate-pop place-items-center rounded-full bg-mint/15 text-mint">
-                    <CheckIcon className="h-8 w-8" />
-                  </span>
-                  <h3 className="mt-5 font-display text-2xl font-bold text-cream">
-                    WhatsApp Draft Ready
-                  </h3>
-                  <p className="mt-2 max-w-xs text-sm text-fog">
-                    Your proposal has been prepared in WhatsApp. Tap Send in WhatsApp to deliver it to our team.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setDone(false);
-                      setForm({
-                        name: "",
-                        email: "",
-                        brand: "",
-                        type: COLLAB_TYPES[0],
-                        message: "",
-                        website: "",
-                      });
-                    }}
-                    className="mt-6 rounded-xl border border-edge px-6 py-2.5 text-xs font-bold text-cream hover:border-gold hover:text-gold"
-                  >
-                    Prepare another proposal
-                  </button>
-                </div>
-              ) : (
-                <form onSubmit={submit} noValidate className="space-y-4">
-                  {/* Honeypot field */}
-                  <div className="hidden" aria-hidden="true">
-                    <label>
-                      Website
-                      <input
-                        type="text"
-                        tabIndex={-1}
-                        autoComplete="off"
-                        value={form.website}
-                        onChange={set("website")}
-                      />
-                    </label>
-                  </div>
-
-                  <div className="grid gap-4 sm:grid-cols-2">
-                    <label className="block">
-                      <span className="mb-1.5 block text-[11px] font-bold uppercase tracking-widest text-fog">
-                        Full Name *
-                      </span>
-                      <input
-                        value={form.name}
-                        onChange={set("name")}
-                        required
-                        placeholder="Your name"
-                        className="w-full rounded-xl border border-edge bg-panel px-4 py-3 text-sm text-cream placeholder:text-fog/50 focus:border-gold"
-                      />
-                    </label>
-                    <label className="block">
-                      <span className="mb-1.5 block text-[11px] font-bold uppercase tracking-widest text-fog">
-                        Email *
-                      </span>
-                      <input
-                        value={form.email}
-                        onChange={set("email")}
-                        type="email"
-                        required
-                        placeholder="you@brand.com"
-                        className="w-full rounded-xl border border-edge bg-panel px-4 py-3 text-sm text-cream placeholder:text-fog/50 focus:border-gold"
-                      />
-                    </label>
-                  </div>
-
-                  <div className="grid gap-4 sm:grid-cols-2">
-                    <label className="block">
-                      <span className="mb-1.5 block text-[11px] font-bold uppercase tracking-widest text-fog">
-                        Brand / Company
-                      </span>
-                      <input
-                        value={form.brand}
-                        onChange={set("brand")}
-                        placeholder="Optional"
-                        className="w-full rounded-xl border border-edge bg-panel px-4 py-3 text-sm text-cream placeholder:text-fog/50 focus:border-gold"
-                      />
-                    </label>
-                    <label className="block">
-                      <span className="mb-1.5 block text-[11px] font-bold uppercase tracking-widest text-fog">
-                        Inquiry Type
-                      </span>
-                      <select
-                        value={form.type}
-                        onChange={set("type")}
-                        className="w-full appearance-none rounded-xl border border-edge bg-panel px-4 py-3 text-sm text-cream focus:border-gold"
-                      >
-                        {COLLAB_TYPES.map((t) => (
-                          <option key={t} value={t} className="bg-panel">
-                            {t}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                  </div>
-
-                  <label className="block">
-                    <span className="mb-1.5 block text-[11px] font-bold uppercase tracking-widest text-fog">
-                      Proposal Details *
-                    </span>
-                    <textarea
-                      value={form.message}
-                      onChange={set("message")}
-                      required
-                      rows={4}
-                      placeholder="Campaign brief, timeline, and collaboration goals..."
-                      className="w-full resize-none rounded-xl border border-edge bg-panel px-4 py-3 text-sm text-cream placeholder:text-fog/50 focus:border-gold"
-                    />
-                  </label>
-
-                  {error && (
-                    <p role="alert" className="rounded-lg border border-tik/30 bg-tik/10 px-3 py-2 text-xs font-semibold text-tik">
-                      {error}
-                    </p>
-                  )}
-
-                  <button
-                    type="submit"
-                    disabled={sending}
-                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-gold py-3.5 text-sm font-bold text-[#09090d] shadow-sm transition-all hover:-translate-y-0.5 disabled:opacity-60"
-                  >
-                    {sending ? (
-                      <>
-                        <span className="h-4 w-4 animate-spin rounded-full border-2 border-[#09090d]/30 border-t-[#09090d]" />
-                        Preparing WhatsApp...
-                      </>
-                    ) : (
-                      <>
-                        <SendIcon className="h-4 w-4" /> Send via WhatsApp
-                      </>
-                    )}
-                  </button>
-
-                  <p className="text-center text-[11px] text-fog">
-                    Prefer direct chat?{" "}
-                    <a
-                      className="font-mono text-gold hover:underline"
-                      href={WHATSAPP_CHAT_URL}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      {WHATSAPP_DISPLAY}
-                    </a>
-                  </p>
-                </form>
-              )}
+            <div className="flex flex-col items-center justify-center border-t border-edge bg-ink/25 p-8 text-center sm:p-12 lg:border-l lg:border-t-0">
+              <div className="mb-5 grid h-16 w-16 place-items-center rounded-2xl bg-[#25D366]/12 text-[#25D366]">
+                <svg viewBox="0 0 24 24" aria-hidden="true" className="h-9 w-9" fill="currentColor">
+                  <path d="M20.52 3.48A11.87 11.87 0 0 0 12.08 0C5.5 0 .15 5.35.15 11.93c0 2.1.55 4.15 1.6 5.96L0 24l6.27-1.64a11.9 11.9 0 0 0 5.8 1.48h.01c6.58 0 11.93-5.35 11.93-11.93 0-3.19-1.24-6.19-3.49-8.43ZM12.08 21.8h-.01a9.9 9.9 0 0 1-5.04-1.38l-.36-.21-3.72.97.99-3.63-.24-.37a9.87 9.87 0 0 1-1.52-5.25c0-5.46 4.44-9.9 9.91-9.9a9.83 9.83 0 0 1 7.01 2.91 9.83 9.83 0 0 1 2.9 7.02c0 5.46-4.44 9.9-9.92 9.9Zm5.43-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.47-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.49s1.07 2.89 1.22 3.09c.15.2 2.1 3.21 5.09 4.5.71.31 1.26.5 1.69.64.71.23 1.36.2 1.87.12.57-.08 1.76-.72 2.01-1.42.25-.7.25-1.29.17-1.42-.07-.13-.27-.2-.57-.35Z" />
+                </svg>
+              </div>
+              <h3 className="font-display text-2xl font-bold text-cream">
+                Let’s talk on WhatsApp
+              </h3>
+              <p className="mt-2 max-w-sm text-sm leading-relaxed text-fog">
+                Tap the button below to open our official WhatsApp chat. No extra form or message box needed.
+              </p>
+              <a
+                href={WHATSAPP_CHAT_URL}
+                target="_blank"
+                rel="noreferrer"
+                className="mt-7 inline-flex min-h-12 w-full max-w-sm items-center justify-center gap-2 rounded-xl bg-[#25D366] px-6 py-3.5 text-sm font-bold text-[#062b16] shadow-sm transition-all hover:-translate-y-0.5 hover:bg-[#20c45e] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#25D366]"
+              >
+                <span>Open WhatsApp Chat</span>
+              </a>
+              <p className="mt-4 text-xs text-fog">{WHATSAPP_DISPLAY}</p>
             </div>
           </div>
         </div>
