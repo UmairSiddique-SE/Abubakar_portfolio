@@ -222,7 +222,7 @@ function parseFromUniversalData(
       saves: toNumber(vStats.collectCount),
       duration: toNumber(videoMeta.duration),
       url: `https://www.tiktok.com/@${handle}/video/${id}`,
-      embedUrl: `https://www.tiktok.com/embed/v2/${id}`,
+      embedUrl: `https://www.tiktok.com/player/v1/${id}`,
     });
   }
 
@@ -284,7 +284,7 @@ function parseFromSigiState(
       saves: toNumber(vStats.collectCount),
       duration: toNumber(videoMeta.duration),
       url: `https://www.tiktok.com/@${handle}/video/${id}`,
-      embedUrl: `https://www.tiktok.com/embed/v2/${id}`,
+      embedUrl: `https://www.tiktok.com/player/v1/${id}`,
     });
   }
 
@@ -456,7 +456,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
                   saves: toNumber(item.stats?.collectCount ?? item.collectCount),
                   duration: toNumber(item.video?.duration ?? item.duration),
                   url: `https://www.tiktok.com/@${handle}/video/${id}`,
-                  embedUrl: `https://www.tiktok.com/embed/v2/${id}`,
+                  embedUrl: `https://www.tiktok.com/player/v1/${id}`,
                 };
               })
             );
@@ -498,7 +498,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
                       saves: 0,
                       duration: 0,
                       url: videoUrl,
-                      embedUrl: `https://www.tiktok.com/embed/v2/${id}`,
+                      embedUrl: `https://www.tiktok.com/player/v1/${id}`,
                     } satisfies TikTokVideo;
                   }
                 } catch {
@@ -518,7 +518,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
                   saves: 0,
                   duration: 0,
                   url: videoUrl,
-                  embedUrl: `https://www.tiktok.com/embed/v2/${id}`,
+                  embedUrl: `https://www.tiktok.com/player/v1/${id}`,
                 } satisfies TikTokVideo;
               })
             );
@@ -592,7 +592,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
                 saves: toNumber(item.collect_count),
                 duration: toNumber(item.duration),
                 url: `https://www.tiktok.com/@${handle}/video/${id}`,
-                embedUrl: `https://www.tiktok.com/embed/v2/${id}`,
+                embedUrl: `https://www.tiktok.com/player/v1/${id}`,
               };
             })
           );
