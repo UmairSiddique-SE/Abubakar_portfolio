@@ -1,5 +1,5 @@
 import { SOCIALS, WHATSAPP_CHAT_URL, WHATSAPP_DISPLAY, WHATSAPP_URL } from "../data";
-import { MapPinIcon, PlayIcon, TikTokIcon } from "./Icons";
+import { MailIcon, MapPinIcon, PlayIcon, TikTokIcon } from "./Icons";
 
 export function Collab() {
   return (
@@ -24,7 +24,7 @@ export function Collab() {
                 {[
                   { href: SOCIALS.tiktok, icon: TikTokIcon, label: "Official TikTok" },
                   { href: "#live", icon: PlayIcon, label: "Squad Video Feed" },
-                  { href: WHATSAPP_URL, icon: TikTokIcon, label: "WhatsApp Chat" },
+                  { href: WHATSAPP_URL, icon: MailIcon, label: "WhatsApp Chat" },
                 ].map((s) => (
                   <a
                     key={s.label}
