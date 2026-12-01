@@ -85,15 +85,20 @@ export default function TikTokLive() {
   const [profile, setProfile] = useState<TikTokProfile>(DEFAULT_PROFILE);
   const [videos, setVideos] = useState<TikTokVideo[]>([]);
   const [tab, setTab] = useState<"videos" | "embed">("embed");
+  const [embedRefreshKey, setEmbedRefreshKey] = useState(0);
 
   const fetchTikTokData = useCallback(async (fresh = false, silent = false) => {
     if (fresh) setRefreshing(true);
     else setLoading(true);
 
     try {
-      const res = await fetch(fresh ? "/api/tiktok?fresh=1" : "/api/tiktok", {
-        headers: { Accept: "application/json" },
-      });
+      const res = await fetch(
+        `${fresh ? "/api/tiktok?fresh=1" : "/api/tiktok"}${fresh ? "&" : "?"}_ts=${Date.now()}`,
+        {
+          cache: "no-store",
+          headers: { Accept: "application/json" },
+        }
+      );
       const contentType = res.headers.get("content-type") || "";
       if (res.ok && contentType.includes("application/json")) {
         const data = (await res.json()) as TikTokApiResponse;
@@ -106,6 +111,7 @@ export default function TikTokLive() {
         }
         if (Array.isArray(data?.videos)) {
           setVideos(data.videos);
+          if (fresh) setEmbedRefreshKey((key) => key + 1);
           if (data.videos.length === 0) {
             setTab("embed");
           } else {
@@ -279,7 +285,7 @@ export default function TikTokLive() {
                       img.src = "/images/abubakar-hero.jpg";
                     }
                   }}
-                  className="relative h-20 w-20 rounded-2xl border-2 border-ink object-cover shadow-lg"
+                  className="relative h-24 w-24 rounded-2xl border-2 border-ink object-cover shadow-lg sm:h-28 sm:w-28"
                 />
               </div>
               <div className="min-w-0">
@@ -465,6 +471,7 @@ export default function TikTokLive() {
             ) : (
               <div className="flex min-h-[470px] flex-col items-center justify-center overflow-x-auto">
                 <blockquote
+                  key={`${profile.uniqueId}-${embedRefreshKey}`}
                   className="tiktok-embed"
                   cite={profile.profileUrl}
                   data-unique-id={profile.uniqueId}
