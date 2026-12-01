@@ -27,13 +27,13 @@ export default function Hero() {
             </a>
           </div>
 
-          <p data-reveal className="font-urdu text-3xl leading-loose text-gold/90 sm:text-4xl" dir="rtl">
+          <p data-reveal className="font-urdu text-4xl leading-loose text-gold/90 sm:text-5xl" dir="rtl">
             مہر ابوبکر
           </p>
 
           <h1
             data-reveal
-            className="mt-1 font-display text-[clamp(3.25rem,9vw,6rem)] font-bold leading-[0.96] tracking-tight text-cream"
+            className="mt-1 font-display text-[clamp(3.6rem,10vw,6.5rem)] font-bold leading-[0.96] tracking-tight text-cream"
           >
             Mahar{" "}
             <span className="block italic font-semibold grad-text">Abubakar</span>
