@@ -226,7 +226,7 @@ function parseFromUniversalData(
     });
   }
 
-  return { profile, videos: deduplicateVideos(videos).slice(0, 12) };
+  return { profile, videos: deduplicateVideos(videos).slice(0, 18) };
 }
 
 function parseFromSigiState(
@@ -439,7 +439,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
             nextEmbed?.props?.pageProps?.userInfo?.videoList;
           if (Array.isArray(videoList) && videoList.length > 0) {
             videos = deduplicateVideos(
-              videoList.slice(0, 12).map((item: any) => {
+              videoList.slice(0, 18).map((item: any) => {
                 const id = String(item.id || item.videoId || "");
                 const rawCover = String(item.cover || item.originCover || item.video?.cover || "");
                 return {
@@ -467,7 +467,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
           const idMatches = new Set<string>();
           const regex = new RegExp(`(?:/video/|embed/v2/|"videoId":"|"id":")(\\d{18,20})`, "g");
           let m: RegExpExecArray | null;
-          while ((m = regex.exec(embedHtml)) !== null && idMatches.size < 9) {
+          while ((m = regex.exec(embedHtml)) !== null && idMatches.size < 18) {
             if (m[1]) idMatches.add(m[1]);
           }
 
@@ -541,7 +541,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
           6500
         ),
         fetchWithTimeout(
-          `https://www.tikwm.com/api/user/posts?unique_id=${encodeURIComponent(handle)}&count=12`,
+          `https://www.tikwm.com/api/user/posts?unique_id=${encodeURIComponent(handle)}&count=18`,
           { headers: { Accept: "application/json", "User-Agent": "Mozilla/5.0" } },
           6500
         ),
@@ -575,7 +575,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
         const list = postsJson?.data?.videos;
         if (Array.isArray(list) && list.length > 0) {
           videos = deduplicateVideos(
-            list.slice(0, 12).map((item: any) => {
+            list.slice(0, 18).map((item: any) => {
               const id = String(item.video_id || item.id || "");
               const rawCover = String(item.cover || item.origin_cover || "");
               return {
