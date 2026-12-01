@@ -63,6 +63,43 @@ const DEFAULT_PROFILE: TikTokProfile = {
   profileUrl: SOCIALS.tiktok,
 };
 
+const VIDEO_CACHE_KEY = "mahar-tiktok-video-feed-v1";
+const VIDEO_CACHE_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
+
+function readCachedFeed(): TikTokApiResponse | null {
+  try {
+    const raw = localStorage.getItem(VIDEO_CACHE_KEY);
+    if (!raw) return null;
+    const cached = JSON.parse(raw) as { savedAt?: number; data?: TikTokApiResponse };
+    if (
+      !Number.isFinite(cached.savedAt) ||
+      Date.now() - Number(cached.savedAt) > VIDEO_CACHE_MAX_AGE_MS ||
+      !cached.data?.profile ||
+      !Array.isArray(cached.data.videos)
+    ) {
+      localStorage.removeItem(VIDEO_CACHE_KEY);
+      return null;
+    }
+
+    const videos = cached.data.videos.filter(
+      (video) =>
+        typeof video?.id === "string" &&
+        /^\d{10,25}$/.test(video.id) &&
+        typeof video.url === "string" &&
+        video.url.startsWith("https://www.tiktok.com/")
+    );
+    return videos.length ? { ...cached.data, videos } : null;
+  } catch {
+    return null;
+  }
+}
+
+function isTikTokApiResponse(value: unknown): value is TikTokApiResponse {
+  if (!value || typeof value !== "object") return false;
+  const data = value as Partial<TikTokApiResponse>;
+  return Boolean(data.profile && typeof data.profile === "object" && Array.isArray(data.videos));
+}
+
 function formatDuration(sec: number): string {
   if (!sec || sec <= 0) return "";
   const m = Math.floor(sec / 60);
@@ -78,62 +115,85 @@ function formatCount(n: number): string {
 }
 
 export default function TikTokLive() {
+  const [initialFeed] = useState(readCachedFeed);
   const [copied, setCopied] = useState(false);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!initialFeed);
   const [refreshing, setRefreshing] = useState(false);
-  const [source, setSource] = useState<TikTokApiResponse["source"]>("fallback");
-  const [profile, setProfile] = useState<TikTokProfile>(DEFAULT_PROFILE);
-  const [videos, setVideos] = useState<TikTokVideo[]>([]);
-  const [tab, setTab] = useState<"videos" | "embed">("embed");
+  const [source, setSource] = useState<TikTokApiResponse["source"]>(initialFeed?.source ?? "fallback");
+  const [profile, setProfile] = useState<TikTokProfile>(initialFeed?.profile ?? DEFAULT_PROFILE);
+  const [videos, setVideos] = useState<TikTokVideo[]>(initialFeed?.videos ?? []);
+  const [showingSavedVideos, setShowingSavedVideos] = useState(Boolean(initialFeed?.videos.length));
+  const [tab, setTab] = useState<"videos" | "embed">(
+    initialFeed?.videos.length ? "videos" : "embed"
+  );
   const [embedRefreshKey, setEmbedRefreshKey] = useState(0);
   const [playingVideoId, setPlayingVideoId] = useState<string | null>(null);
 
   const fetchTikTokData = useCallback(async (fresh = false, silent = false) => {
     if (fresh) setRefreshing(true);
-    else setLoading(true);
 
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 15_000);
     try {
       const res = await fetch(
         `${fresh ? "/api/tiktok?fresh=1" : "/api/tiktok"}${fresh ? "&" : "?"}_ts=${Date.now()}`,
         {
           cache: "no-store",
           headers: { Accept: "application/json" },
+          signal: controller.signal,
         }
       );
       const contentType = res.headers.get("content-type") || "";
-      if (res.ok && contentType.includes("application/json")) {
-        const data = (await res.json()) as TikTokApiResponse;
-        if (data?.profile) {
-          setProfile({
-            ...DEFAULT_PROFILE,
-            ...data.profile,
-            avatar: data.profile.avatar || DEFAULT_PROFILE.avatar,
-          });
-        }
-        if (Array.isArray(data?.videos)) {
-          setVideos(data.videos);
-          setPlayingVideoId(null);
-          if (fresh) setEmbedRefreshKey((key) => key + 1);
-          if (data.videos.length === 0) {
-            setTab("embed");
-          } else {
-            setTab("videos");
-          }
-        }
-        if (data?.source) setSource(data.source);
-        if (fresh && !silent) {
-          toast(
-            data?.source === "live"
-              ? "TikTok profile & videos synced!"
-              : "Official TikTok profile ready."
+      if (!res.ok || !contentType.includes("application/json")) return;
+
+      const data: unknown = await res.json();
+      if (!isTikTokApiResponse(data)) return;
+
+      setProfile({
+        ...DEFAULT_PROFILE,
+        ...data.profile,
+        avatar: data.profile.avatar || DEFAULT_PROFILE.avatar,
+      });
+      if (data.source) setSource(data.source);
+
+      const validVideos = data.videos.filter(
+        (video) =>
+          typeof video?.id === "string" &&
+          /^\d{10,25}$/.test(video.id) &&
+          typeof video.url === "string" &&
+          video.url.startsWith("https://www.tiktok.com/")
+      );
+      if (validVideos.length > 0) {
+        setVideos(validVideos);
+        setShowingSavedVideos(false);
+        setPlayingVideoId(null);
+        try {
+          localStorage.setItem(
+            VIDEO_CACHE_KEY,
+            JSON.stringify({ savedAt: Date.now(), data: { ...data, videos: validVideos } })
           );
+        } catch {
+          // Storage may be disabled or full; live videos still work for this visit.
         }
+        if (fresh) setEmbedRefreshKey((key) => key + 1);
+        setTab("videos");
       } else {
-        setTab("embed");
+        // TikTok can temporarily return an empty feed; don't erase the last good one.
+        setShowingSavedVideos(true);
+      }
+
+      if (fresh && !silent) {
+        toast(
+          validVideos.length > 0 && data.source === "live"
+            ? "TikTok profile & videos synced!"
+            : "TikTok profile refreshed; showing saved videos if available."
+        );
       }
     } catch {
-      setTab("embed");
+      // Keep the last good feed visible when TikTok or the API is temporarily unavailable.
+      setShowingSavedVideos(true);
     } finally {
+      window.clearTimeout(timeout);
       setLoading(false);
       setRefreshing(false);
     }
@@ -362,6 +422,11 @@ export default function TikTokLive() {
                 <p className="mt-0.5 text-xs text-fog">
                   Tap any original video to play it here · full creator feed
                 </p>
+                {showingSavedVideos && videos.length > 0 && (
+                  <p role="status" className="mt-1 text-[11px] text-volt">
+                    TikTok is temporarily unavailable; showing the last saved videos.
+                  </p>
+                )}
               </div>
 
               <div className="flex items-center gap-1.5 rounded-xl border border-edge bg-ink/70 p-1">
