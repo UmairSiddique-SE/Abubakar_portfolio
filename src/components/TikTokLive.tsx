@@ -86,6 +86,7 @@ export default function TikTokLive() {
   const [videos, setVideos] = useState<TikTokVideo[]>([]);
   const [tab, setTab] = useState<"videos" | "embed">("embed");
   const [embedRefreshKey, setEmbedRefreshKey] = useState(0);
+  const [playingVideoId, setPlayingVideoId] = useState<string | null>(null);
 
   const fetchTikTokData = useCallback(async (fresh = false, silent = false) => {
     if (fresh) setRefreshing(true);
@@ -111,6 +112,7 @@ export default function TikTokLive() {
         }
         if (Array.isArray(data?.videos)) {
           setVideos(data.videos);
+          setPlayingVideoId(null);
           if (fresh) setEmbedRefreshKey((key) => key + 1);
           if (data.videos.length === 0) {
             setTab("embed");
@@ -356,9 +358,9 @@ export default function TikTokLive() {
           <div data-reveal className="min-h-[560px] overflow-hidden rounded-3xl border border-edge bg-panel/75 p-4 shadow-[0_24px_80px_rgba(0,0,0,0.35)] sm:p-6">
             <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-edge pb-4">
               <div>
-                <p className="font-display text-base font-bold text-cream">Original TikTok Feed</p>
+                <p className="font-display text-base font-bold text-cream">Original TikTok Feed ({videos.length} videos)</p>
                 <p className="mt-0.5 text-xs text-fog">
-                  Official TikTok creator feed · videos auto-play on hover / when visible
+                  Tap any original video to play it here · full creator feed
                 </p>
               </div>
 
@@ -395,53 +397,60 @@ export default function TikTokLive() {
                     key={v.id}
                     className={`group flex shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-edge bg-ink/60 transition-all duration-300 hover:-translate-y-1 hover:border-ice/55 hover:shadow-[0_16px_38px_rgba(37,244,238,0.14)] ${index === 0 ? "w-[270px] sm:w-[290px]" : "w-[220px] sm:w-[240px]"}`}
                   >
-                    <a
-                      href={v.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={`Watch original TikTok video: ${v.desc}`}
-                      className="relative block aspect-[9/13] w-full overflow-hidden bg-coal text-left"
-                    >
-                      {v.cover ? (
-                        <img
-                          src={v.cover}
-                          alt={v.desc || "Mahar Abubakar TikTok video"}
-                          referrerPolicy="no-referrer"
+                    <div className="relative aspect-[9/13] w-full overflow-hidden bg-coal">
+                      {playingVideoId === v.id ? (
+                        <iframe
+                          key={v.id}
+                          src={v.embedUrl}
+                          title={v.desc || `Mahar Abubakar TikTok video ${index + 1}`}
+                          className="absolute inset-0 h-full w-full border-0 bg-black"
+                          allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+                          allowFullScreen
                           loading="lazy"
-                          onError={(e) => {
-                            e.currentTarget.style.display = "none";
-                          }}
-                          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                          referrerPolicy="strict-origin-when-cross-origin"
                         />
                       ) : (
-                        <div className="absolute inset-0 grid place-items-center bg-gradient-to-br from-coal via-panel to-ink">
-                          <TikTokIcon className="h-12 w-12 text-fog/50" />
-                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setPlayingVideoId(v.id)}
+                          aria-label={`Play original TikTok video: ${v.desc}`}
+                          className="group relative block h-full w-full text-left"
+                        >
+                          {v.cover ? (
+                            <img
+                              src={v.cover}
+                              alt={v.desc || "Mahar Abubakar TikTok video"}
+                              referrerPolicy="no-referrer"
+                              loading="lazy"
+                              onError={(e) => {
+                                e.currentTarget.style.display = "none";
+                              }}
+                              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                            />
+                          ) : (
+                            <div className="absolute inset-0 grid place-items-center bg-gradient-to-br from-coal via-panel to-ink">
+                              <TikTokIcon className="h-12 w-12 text-fog/50" />
+                            </div>
+                          )}
+                          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-transparent" />
+                          <div className="absolute left-2.5 top-2.5 flex items-center gap-1 rounded-full bg-black/65 px-2.5 py-1 text-[10px] font-bold text-white backdrop-blur-sm">
+                            <EyeIcon className="h-3 w-3 text-ice" />
+                            {formatCount(v.views)} views
+                          </div>
+                          {v.duration > 0 && (
+                            <span className="absolute right-2.5 top-2.5 rounded-full bg-black/65 px-2 py-0.5 font-mono text-[10px] font-semibold text-white/90 backdrop-blur-sm">
+                              {formatDuration(v.duration)}
+                            </span>
+                          )}
+                          <span className="absolute left-1/2 top-1/2 grid h-14 w-14 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-white/35 bg-tik/95 text-white shadow-[0_0_28px_rgba(254,44,85,0.55)] transition-all duration-300 group-hover:scale-110">
+                            <PlayIcon className="ml-0.5 h-6 w-6" />
+                          </span>
+                          <p className="absolute bottom-3 left-3 right-3 line-clamp-2 text-xs font-semibold leading-snug text-white">
+                            {v.desc}
+                          </p>
+                        </button>
                       )}
-                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-transparent" />
-
-                      <div className="absolute left-2.5 top-2.5 flex items-center gap-1 rounded-full bg-black/65 px-2.5 py-1 text-[10px] font-bold text-white backdrop-blur-sm">
-                        <EyeIcon className="h-3 w-3 text-ice" />
-                        {formatCount(v.views)} views
-                      </div>
-
-                      {v.duration > 0 && (
-                        <span className="absolute right-2.5 top-2.5 rounded-full bg-black/65 px-2 py-0.5 font-mono text-[10px] font-semibold text-white/90 backdrop-blur-sm">
-                          {formatDuration(v.duration)}
-                        </span>
-                      )}
-
-                      <span className="absolute left-1/2 top-1/2 grid h-14 w-14 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-white/35 bg-tik/95 text-white shadow-[0_0_28px_rgba(254,44,85,0.55)] transition-all duration-300 group-hover:scale-110 group-hover:bg-tik">
-                        <PlayIcon className="ml-0.5 h-6 w-6" />
-                      </span>
-
-                      <p className="absolute bottom-3 left-3 right-3 line-clamp-2 text-xs font-semibold leading-snug text-white">
-                        {v.desc}
-                      </p>
-                      <span className="absolute bottom-3 right-3 rounded-full bg-black/55 px-2 py-1 text-[9px] font-bold text-white/90 opacity-0 backdrop-blur-sm transition-opacity group-hover:opacity-100">
-                        TikTok par dekhein ↗
-                      </span>
-                    </a>
+                    </div>
 
                     <div className="flex items-center justify-between gap-2 px-3 py-2.5 text-[11px] font-semibold text-fog">
                       <span className="inline-flex items-center gap-1 text-tik">
