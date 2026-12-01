@@ -84,7 +84,7 @@ export default function TikTokLive() {
   const [source, setSource] = useState<TikTokApiResponse["source"]>("fallback");
   const [profile, setProfile] = useState<TikTokProfile>(DEFAULT_PROFILE);
   const [videos, setVideos] = useState<TikTokVideo[]>([]);
-  const [tab, setTab] = useState<"videos" | "embed">("videos");
+  const [tab, setTab] = useState<"videos" | "embed">("embed");
 
   const fetchTikTokData = useCallback(async (fresh = false, silent = false) => {
     if (fresh) setRefreshing(true);
@@ -234,7 +234,7 @@ export default function TikTokLive() {
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
           <p data-reveal className="inline-flex items-center gap-2 rounded-full border border-tik/35 bg-tik/10 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.25em] text-tik">
-            <TikTokIcon className="h-3.5 w-3.5" /> Official TikTok Profile & Videos
+            <TikTokIcon className="h-3.5 w-3.5" /> Official TikTok Profile & Auto-Play Videos
           </p>
           <h2 data-reveal className="mt-4 font-display text-4xl font-black tracking-tight text-cream sm:text-5xl">
             Asli profile, <span className="grad-text">original videos.</span>
@@ -352,7 +352,7 @@ export default function TikTokLive() {
               <div>
                 <p className="font-display text-base font-bold text-cream">Original TikTok Feed</p>
                 <p className="mt-0.5 text-xs text-fog">
-                  Public funny videos &amp; engagement from @{profile.uniqueId}
+                  Official TikTok creator feed · videos auto-play on hover / when visible
                 </p>
               </div>
 
@@ -492,7 +492,7 @@ export default function TikTokLive() {
                     <p className="max-w-xs text-xs leading-relaxed text-fog">
                       {loading
                         ? "TikTok profile aur videos load ho rahi hain..."
-                        : "Official TikTok creator feed aur latest funny videos dekhne ke liye TikTok par open karein."}
+                        : "Official TikTok creator feed. Desktop par video hover karne aur mobile par screen par aane par videos automatically play hoti hain. Video par tap/click karne se original TikTok open hota hai."}
                     </p>
                     <a
                       target="_blank"
