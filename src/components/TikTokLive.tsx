@@ -567,7 +567,14 @@ export default function TikTokLive() {
                     </div>
                     <div>
                       <p className="font-display text-xl font-extrabold text-cream">{profile.nickname}</p>
-                      <p className="mt-0.5 font-mono text-sm text-ice">@{profile.uniqueId}</p>
+                      <a
+                        href={`${profile.profileUrl}?refer=creator_embed`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mt-0.5 inline-block font-mono text-sm text-ice hover:underline"
+                      >
+                        @{profile.uniqueId}
+                      </a>
                       <p className="mt-1 text-xs text-fog">{profile.bio}</p>
                     </div>
                     <p className="max-w-xs text-xs leading-relaxed text-fog">
