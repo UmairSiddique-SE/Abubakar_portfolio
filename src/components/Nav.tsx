@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { SOCIALS, WHATSAPP_CHAT_URL } from "../data";
+import { SOCIALS, WHATSAPP_URL } from "../data";
 import { useScrollLock, useTheme } from "../hooks";
 import { MenuIcon, MoonIcon, SunIcon, TikTokIcon, XIcon } from "./Icons";
 
@@ -204,7 +204,7 @@ export default function Nav() {
             <TikTokIcon className="h-3.5 w-3.5" /> @funnyvelog607
           </a>
           <a
-            href={WHATSAPP_CHAT_URL}
+            href={WHATSAPP_URL}
             target="_blank"
             rel="noreferrer"
             className="text-xs font-semibold text-fog transition-colors hover:text-gold"
