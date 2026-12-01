@@ -397,16 +397,16 @@ export default function TikTokLive() {
                     key={v.id}
                     className={`group flex shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-edge bg-ink/60 transition-all duration-300 hover:-translate-y-1 hover:border-ice/55 hover:shadow-[0_16px_38px_rgba(37,244,238,0.14)] ${index === 0 ? "w-[270px] sm:w-[290px]" : "w-[220px] sm:w-[240px]"}`}
                   >
-                    <div className="relative aspect-[9/13] w-full overflow-hidden bg-coal">
+                    <div className="relative aspect-[9/16] w-full overflow-hidden bg-coal">
                       {playingVideoId === v.id ? (
                         <iframe
                           key={v.id}
-                          src={v.embedUrl}
+                          src={`https://www.tiktok.com/player/v1/${encodeURIComponent(v.id)}?autoplay=1&music_info=1&description=1`}
                           title={v.desc || `Mahar Abubakar TikTok video ${index + 1}`}
                           className="absolute inset-0 h-full w-full border-0 bg-black"
-                          allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+                          allow="accelerometer; autoplay; clipboard-write; encrypted-media; fullscreen; gyroscope; picture-in-picture; web-share"
                           allowFullScreen
-                          loading="lazy"
+                          loading="eager"
                           referrerPolicy="strict-origin-when-cross-origin"
                         />
                       ) : (
