@@ -123,7 +123,7 @@ export function Footer() {
     <footer className="relative border-t border-edge bg-ink">
       <div className="mx-auto max-w-7xl px-4 pb-10 pt-16 sm:px-6 lg:px-8">
         <p className="stroke-faint select-none text-center font-display text-[clamp(2.4rem,8vw,6.2rem)] font-bold leading-none tracking-tight">
-          MAHAR ABUBAKAR
+          ABUBAKAR MAHAR
         </p>
 
         <div className="mt-12 grid gap-10 md:grid-cols-[2fr_1fr_1fr]">
@@ -133,11 +133,11 @@ export function Footer() {
                 M
               </span>
               <span className="font-display text-lg font-bold tracking-wide text-cream">
-                Mahar Abubakar
+                Abubakar Mahar
               </span>
             </div>
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-fog">
-              Punjab ki galiyon se, dilon tak. Comedy, trends aur desi kahaniyan — Mahar Abubakar aur Mahar Squad ke saath.
+              Punjab ki galiyon se, dilon tak. Comedy, trends aur desi kahaniyan — Abubakar Mahar aur Mahar Squad ke saath.
             </p>
             <p className="mt-3 font-urdu text-lg leading-loose text-gold/85" dir="rtl">
               شکریہ — محبت جاری رکھیں
@@ -166,7 +166,7 @@ export function Footer() {
             <ul className="mt-4 space-y-2.5 text-sm">
               {[
                 ["#live", "Squad TikTok Feed"],
-                ["#about", "About Mahar Abubakar"],
+                ["#about", "About Abubakar Mahar"],
                 ["#squad", "Meet the Mahar Squad"],
                 ["/creators/", "Creator Profiles Directory"],
                 ["#faq", "FAQ"],
@@ -197,7 +197,7 @@ export function Footer() {
 
         <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-edge pt-6 text-sm text-fog sm:flex-row">
           <p className="text-center text-fog/85 sm:text-left">
-            © 2026 Mahar Abubakar · All rights reserved
+            © 2026 Abubakar Mahar · All rights reserved
           </p>
           <p className="rounded-full border border-gold/35 bg-panel px-4 py-1.5 text-xs font-semibold text-cream">
             Developed by <span className="font-bold text-gold">Umair Siddique</span>

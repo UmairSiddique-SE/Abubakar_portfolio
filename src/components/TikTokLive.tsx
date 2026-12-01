@@ -52,7 +52,7 @@ interface TikTokApiResponse {
 
 const DEFAULT_PROFILE: TikTokProfile = {
   uniqueId: "funnyvelog607",
-  nickname: "Mahar Abubakar",
+  nickname: "Abubakar Mahar",
   avatar: "/images/tiktok-avatar.jpg",
   bio: "funny 🤣😆 videos · Punjab, Pakistan",
   verified: false,
@@ -467,7 +467,7 @@ export default function TikTokLive() {
                         <iframe
                           key={v.id}
                           src={`https://www.tiktok.com/player/v1/${encodeURIComponent(v.id)}?autoplay=1&music_info=1&description=1`}
-                          title={v.desc || `Mahar Abubakar TikTok video ${index + 1}`}
+                          title={v.desc || `Abubakar Mahar TikTok video ${index + 1}`}
                           className="absolute inset-0 h-full w-full border-0 bg-black"
                           allow="accelerometer; autoplay; clipboard-write; encrypted-media; fullscreen; gyroscope; picture-in-picture; web-share"
                           allowFullScreen
@@ -484,7 +484,7 @@ export default function TikTokLive() {
                           {v.cover ? (
                             <img
                               src={v.cover}
-                              alt={v.desc || "Mahar Abubakar TikTok video"}
+                              alt={v.desc || "Abubakar Mahar TikTok video"}
                               referrerPolicy="no-referrer"
                               loading="lazy"
                               onError={(e) => {
