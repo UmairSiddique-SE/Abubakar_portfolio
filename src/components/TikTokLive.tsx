@@ -28,11 +28,25 @@ interface TikTokProfile {
   profileUrl: string;
 }
 
+interface TikTokVideo {
+  id: string;
+  creatorHandle: string;
+  creatorName: string;
+  desc: string;
+  cover: string;
+  views: number;
+  likes: number;
+  duration: number;
+  url: string;
+  embedUrl: string;
+}
+
 interface TikTokApiResponse {
   ok: boolean;
   source: "live" | "oembed" | "fallback";
   fetchedAt: string;
   profile: TikTokProfile;
+  videos?: TikTokVideo[];
 }
 
 const DEFAULT_PROFILE: TikTokProfile = {
@@ -62,6 +76,7 @@ export default function TikTokLive() {
   const [refreshing, setRefreshing] = useState(false);
   const [source, setSource] = useState<TikTokApiResponse["source"]>("fallback");
   const [profile, setProfile] = useState<TikTokProfile>(DEFAULT_PROFILE);
+  const [videos, setVideos] = useState<TikTokVideo[]>([]);
 
   const attachWatcher = useCallback(() => {
     const wrap = wrapRef.current;
@@ -134,6 +149,9 @@ export default function TikTokLive() {
         ...data.profile,
         avatar: data.profile.avatar || DEFAULT_PROFILE.avatar,
       });
+      const liveVideos = Array.isArray(data.videos) ? data.videos : [];
+      setVideos(liveVideos);
+      if (liveVideos.length > 0) setStatus("ready");
       if (data.source) setSource(data.source);
       if (fresh) {
         toast("TikTok profile refreshed!");
@@ -316,6 +334,42 @@ export default function TikTokLive() {
             </div>
 
             <div ref={wrapRef} className="relative min-h-[560px] overflow-x-auto bg-white">
+              {videos.length > 0 ? (
+                <div className="grid grid-cols-1 gap-4 bg-neutral-100 p-4 sm:grid-cols-2 xl:grid-cols-3">
+                  {videos.slice(0, 9).map((video) => (
+                    <article key={video.id} className="overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-sm">
+                      <div className="aspect-[9/16] overflow-hidden bg-neutral-950">
+                        <iframe
+                          src={video.embedUrl || `https://www.tiktok.com/player/v1/${video.id}`}
+                          title={video.desc || `TikTok video by ${video.creatorName}`}
+                          className="h-full w-full"
+                          loading="lazy"
+                          allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
+                          allowFullScreen
+                          referrerPolicy="strict-origin-when-cross-origin"
+                        />
+                      </div>
+                      <div className="p-3">
+                        <p className="line-clamp-2 min-h-10 text-sm font-semibold text-neutral-800">
+                          {video.desc || "Mahar Squad TikTok video"}
+                        </p>
+                        <div className="mt-2 flex items-center justify-between gap-2 text-xs text-neutral-500">
+                          <span>{video.views > 0 ? `${formatCount(video.views)} views` : "Original TikTok video"}</span>
+                          <a
+                            href={video.url || `https://www.tiktok.com/@${CREATOR_ID}/video/${video.id}`}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex shrink-0 items-center gap-1 font-bold text-[#fe2c55] hover:underline"
+                          >
+                            TikTok par kholo <ArrowUpRight className="h-3.5 w-3.5" />
+                          </a>
+                        </div>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              ) : (
+              <>
               <div className={status === "fallback" ? "hidden" : ""}>
                 <blockquote
                   className="tiktok-embed"
@@ -352,7 +406,7 @@ export default function TikTokLive() {
                 </div>
               )}
 
-              {status === "fallback" && (
+              {status === "fallback" && videos.length === 0 && (
                 <div className="absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-b from-white to-neutral-100 px-6 py-10 text-center">
                   <img
                     src={profile.avatar}
@@ -385,6 +439,8 @@ export default function TikTokLive() {
                     </button>
                   </div>
                 </div>
+              )}
+              </>
               )}
             </div>
           </div>
