@@ -2,9 +2,21 @@ export const SITE_URL = "https://mahar-abubakar.vercel.app";
 export const HANDLE = "@funnyvelog607";
 export const WHATSAPP_DISPLAY = "+92 324 1082964";
 export const WHATSAPP_URL = "https://wa.me/923241082964";
-export const WHATSAPP_MESSAGE =
-  "Assalam o Alaikum Mahar Abubakar team! I visited your official website and would like to get in touch.";
-export const WHATSAPP_CHAT_URL = `${WHATSAPP_URL}?text=${encodeURIComponent(WHATSAPP_MESSAGE)}`;
+export function buildWhatsAppMessage(input: {
+  name: string;
+  city: string;
+  purpose: string;
+  message: string;
+}): string {
+  return [
+    "Assalamualaikum Mahar Squad!",
+    "",
+    `Name: ${input.name.trim()}`,
+    `City: ${input.city.trim()}`,
+    input.purpose.trim() ? `Purpose: ${input.purpose.trim()}` : "",
+    `Message: ${input.message.trim()}`,
+  ].filter(Boolean).join("\n");
+}
 
 export const SOCIALS = {
   tiktok: "https://www.tiktok.com/@funnyvelog607",
