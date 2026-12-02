@@ -169,6 +169,44 @@ export default function TikTokLive() {
     void fetchTikTokProfile(false);
   }, [fetchTikTokProfile]);
 
+  useEffect(() => {
+    const schemaId = "tiktok-video-schema";
+    document.getElementById(schemaId)?.remove();
+    if (videos.length === 0) return;
+
+    const itemListElement = videos.slice(0, 9).map((video, index) => ({
+      "@type": "VideoObject",
+      "@id": video.url + "#video",
+      name: video.desc || "Abubakar Mahar (@funnyvelog607) TikTok video",
+      description: video.desc || "Original TikTok video by Abubakar Mahar (@funnyvelog607).",
+      thumbnailUrl: video.cover ? [video.cover] : undefined,
+      uploadDate: video.createTime > 0 ? new Date(video.createTime * 1000).toISOString() : undefined,
+      embedUrl: video.embedUrl || `https://www.tiktok.com/player/v1/${video.id}`,
+      url: video.url,
+      isFamilyFriendly: true,
+      publisher: {
+        "@type": "Person",
+        name: "Abubakar Mahar",
+        url: "https://mahar-abubakar.vercel.app/",
+      },
+      position: index + 1,
+    }));
+
+    const script = document.createElement("script");
+    script.id = schemaId;
+    script.type = "application/ld+json";
+    script.textContent = JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "ItemList",
+      name: "Original TikTok Videos by Abubakar Mahar",
+      itemListElement,
+    });
+    document.head.appendChild(script);
+
+    return () => document.getElementById(schemaId)?.remove();
+  }, [videos]);
+
+
   const retryEmbed = () => {
     const wrap = wrapRef.current;
     if (!wrap) return;
