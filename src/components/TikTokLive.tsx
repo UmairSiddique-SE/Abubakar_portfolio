@@ -358,36 +358,50 @@ export default function TikTokLive() {
 
             <div ref={wrapRef} className="relative min-h-[430px] overflow-hidden">
               {videos.length > 0 ? (
-                <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto bg-neutral-100 p-4 pb-5 [scrollbar-width:auto] [&::-webkit-scrollbar]:h-2.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-neutral-400 [&::-webkit-scrollbar-track]:rounded-full [&::-webkit-scrollbar-track]:bg-neutral-200">
-                  {videos.slice(0, 9).map((video) => {
+                <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 py-5 pb-6 sm:px-5 [scrollbar-width:auto] [&::-webkit-scrollbar]:h-2.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-neutral-500 [&::-webkit-scrollbar-track]:rounded-full [&::-webkit-scrollbar-track]:bg-neutral-800">
+                  {videos.slice(0, 9).map((video, index) => {
                     const playerUrl = video.embedUrl || `https://www.tiktok.com/player/v1/${video.id}`;
                     const separator = playerUrl.includes("?") ? "&" : "?";
                     return (
-                      <article key={video.id} className="w-[250px] min-w-[250px] shrink-0 snap-start overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-sm sm:w-[275px] sm:min-w-[275px] lg:w-[290px] lg:min-w-[290px]">
-                        <div className="aspect-[9/16] overflow-hidden bg-neutral-950">
+                      <article key={video.id} className="group w-[245px] min-w-[245px] shrink-0 snap-start overflow-hidden rounded-2xl border border-edge bg-panel shadow-lg sm:w-[270px] sm:min-w-[270px] lg:w-[285px] lg:min-w-[285px]">
+                        <div className="relative aspect-[9/16] overflow-hidden bg-black">
                           <iframe
-                            src={`${playerUrl}${separator}music_info=1&description=1&controls=1&rel=0`}
-                            title={video.desc || `TikTok video by ${video.creatorName}`}
-                            className="h-full w-full"
-                            loading="lazy"
-                            allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
+                            src={`${playerUrl}${separator}music_info=1&description=1&controls=1&rel=0&loop=0`}
+                            title={`${video.creatorName || profile.nickname} — TikTok video ${index + 1}`}
+                            className="absolute inset-0 h-full w-full border-0"
+                            loading={index < 2 ? "eager" : "lazy"}
+                            allow="autoplay; encrypted-media; fullscreen; picture-in-picture; web-share"
                             allowFullScreen
                             referrerPolicy="strict-origin-when-cross-origin"
                           />
                         </div>
-                        <div className="p-3">
-                          <p className="line-clamp-2 min-h-10 text-sm font-semibold text-neutral-800">
-                            {video.desc || "Mahar Squad TikTok video"}
+                        <div className="border-t border-edge p-3.5">
+                          <div className="flex items-center gap-2">
+                            <img
+                              src={profile.avatar}
+                              alt=""
+                              className="h-7 w-7 rounded-full border border-edge object-cover"
+                              loading="lazy"
+                            />
+                            <div className="min-w-0">
+                              <p className="truncate text-[11px] font-bold text-cream">{profile.nickname}</p>
+                              <p className="truncate font-mono text-[9px] text-gold">{HANDLE}</p>
+                            </div>
+                          </div>
+                          <p className="mt-3 line-clamp-2 min-h-9 text-xs leading-relaxed text-fog">
+                            {video.desc || "Original Mahar Squad TikTok video"}
                           </p>
-                          <div className="mt-2 flex items-center justify-between gap-2 text-xs text-neutral-500">
-                            <span>{video.views > 0 ? `${formatCount(video.views)} views` : "Original TikTok video"}</span>
+                          <div className="mt-3 flex items-center justify-between gap-2">
+                            <span className="text-[10px] text-fog">
+                              {video.views > 0 ? `${formatCount(video.views)} views` : "Original video"}
+                            </span>
                             <a
                               href={video.url || `https://www.tiktok.com/@${CREATOR_ID}/video/${video.id}`}
                               target="_blank"
                               rel="noreferrer"
-                              className="inline-flex shrink-0 items-center gap-1 font-bold text-[#fe2c55] hover:underline"
+                              className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-tik px-2.5 py-1.5 text-[10px] font-bold text-white transition-transform hover:-translate-y-0.5"
                             >
-                              TikTok par kholo <ArrowUpRight className="h-3.5 w-3.5" />
+                              TikTok <ArrowUpRight className="h-3 w-3" />
                             </a>
                           </div>
                         </div>
