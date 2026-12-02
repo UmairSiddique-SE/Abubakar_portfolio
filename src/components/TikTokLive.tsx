@@ -340,7 +340,12 @@ export default function TikTokLive() {
                     <article key={video.id} className="overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-sm">
                       <div className="aspect-[9/16] overflow-hidden bg-neutral-950">
                         <iframe
-                          src={video.embedUrl || `https://www.tiktok.com/player/v1/${video.id}`}
+                          src={
+                            (video.embedUrl || `https://www.tiktok.com/player/v1/${video.id}`) +
+                            (video.embedUrl || `https://www.tiktok.com/player/v1/${video.id}`).includes("?")
+                              ? "&music_info=1&description=1&controls=1&rel=0"
+                              : "?music_info=1&description=1&controls=1&rel=0"
+                          }
                           title={video.desc || `TikTok video by ${video.creatorName}`}
                           className="h-full w-full"
                           loading="lazy"
