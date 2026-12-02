@@ -455,7 +455,7 @@ export default function TikTokLive() {
               )}
             </div>
           </div>
-        </div>        </div>
+        </div>
       </div>
     </section>
   );
