@@ -340,12 +340,19 @@ export default function TikTokLive() {
           </div>
 
           {/* Videos stay inside the same card */}
-          <div className="border-t border-edge bg-white">
-            <div className="flex items-center gap-3 border-b border-neutral-200 bg-coal px-5 py-3.5">
-              <TikTokIcon className="h-4 w-4 shrink-0 text-cream" />
-              <span className="font-mono text-[12px] text-fog">Original TikTok Videos</span>
-              <span className="ml-auto text-[10px] font-bold uppercase tracking-widest text-fog">
-                Swipe / Scroll
+          <div className="border-t border-edge bg-ink/70">
+            <div className="flex flex-col gap-2 border-b border-edge bg-coal px-5 py-4 sm:flex-row sm:items-center">
+              <div className="flex items-center gap-3">
+                <span className="grid h-8 w-8 place-items-center rounded-xl bg-tik/15 text-tik">
+                  <TikTokIcon className="h-4 w-4" />
+                </span>
+                <div>
+                  <p className="font-display text-sm font-bold text-cream sm:text-base">Original TikTok Videos</p>
+                  <p className="text-[11px] text-fog">Profile ki latest original videos — isi card ke andar</p>
+                </div>
+              </div>
+              <span className="sm:ml-auto rounded-full border border-edge bg-panel/70 px-3 py-1 text-[9px] font-bold uppercase tracking-[0.18em] text-fog">
+                ← Swipe / Scroll →
               </span>
             </div>
 
