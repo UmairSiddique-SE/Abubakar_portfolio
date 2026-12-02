@@ -39,6 +39,7 @@ interface TikTokVideo {
   duration: number;
   url: string;
   embedUrl: string;
+  createTime?: number;
 }
 
 interface TikTokApiResponse {
@@ -373,9 +374,9 @@ export default function TikTokLive() {
 
             <div ref={wrapRef} className="relative min-h-[560px] overflow-x-auto bg-white">
               {videos.length > 0 ? (
-                <div className="grid grid-cols-1 gap-4 bg-neutral-100 p-4 sm:grid-cols-2 xl:grid-cols-3">
+                <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto bg-neutral-100 p-4 pb-5 [scrollbar-width:auto] [&::-webkit-scrollbar]:h-2.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-neutral-400 [&::-webkit-scrollbar-track]:rounded-full [&::-webkit-scrollbar-track]:bg-neutral-200">
                   {videos.slice(0, 9).map((video) => (
-                    <article key={video.id} className="overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-sm">
+                    <article key={video.id} className="w-[250px] min-w-[250px] shrink-0 snap-start overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-sm sm:w-[275px] sm:min-w-[275px] lg:w-[290px] lg:min-w-[290px]">
                       <div className="aspect-[9/16] overflow-hidden bg-neutral-950">
                         <iframe
                           src={
