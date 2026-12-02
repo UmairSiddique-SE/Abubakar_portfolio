@@ -302,22 +302,11 @@ export default function TikTokLive() {
               </p>
             )}
 
-            <div className="mt-5 grid grid-cols-2 gap-2.5">
-              {[
-                { label: "Following", val: formatCount(profile.following) },
-                { label: "Followers", val: formatCount(profile.followers) },
-                { label: "Likes", val: formatCount(profile.likes) },
-                { label: "Videos", val: formatCount(profile.videos) },
-              ].map((stat) => (
-                <div key={stat.label} className="rounded-2xl border border-edge bg-ink/40 p-3 text-center">
-                  <p className="font-display text-xl font-bold text-cream">
-                    {loadingProfile ? "…" : stat.val}
-                  </p>
-                  <p className="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-fog">
-                    {stat.label}
-                  </p>
-                </div>
-              ))}
+            <div className="mt-5 rounded-2xl border border-edge bg-ink/40 px-4 py-3.5">
+              <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-fog">Official TikTok</p>
+              <p className="mt-1 text-xs leading-relaxed text-fog">
+                Neeche official TikTok feed mein current followers, likes aur original videos directly TikTok se show ho rahe hain.
+              </p>
             </div>
 
             <a
