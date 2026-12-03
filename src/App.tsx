@@ -6,7 +6,6 @@ import Hero from "./components/Hero";
 import TikTokLive from "./components/TikTokLive";
 import About from "./components/About";
 import Squad from "./components/Squad";
-import SquadTikTokProfiles from "./components/SquadTikTokProfiles";
 import Faq from "./components/Faq";
 import { Collab, Footer } from "./components/Community";
 import { ArrowUp } from "./components/Icons";
@@ -121,7 +120,6 @@ export default function App() {
           <TikTokLive />
           <About />
           <Squad />
-          <SquadTikTokProfiles />
           <Faq />
           <Collab />
         </main>
