@@ -524,39 +524,30 @@ async function drawCardCanvas(
 }
 
 export default function FanCard() {
-  const saved = loadJSON<Card | null>("ma-fan-card", null);
-  const [name, setName] = useState(saved?.name ?? "");
-  const [city, setCity] = useState(saved?.city ?? "");
-  const [vibe, setVibe] = useState(saved?.vibe ?? VIBES[0]);
+  const [name, setName] = useState("");
+  const [city, setCity] = useState("");
+  const [vibe, setVibe] = useState(VIBES[0]);
   const [skinIndex, setSkinIndex] = useState<number>(() => {
     const idx = loadJSON<number>("ma-card-skin", 0);
     return idx >= 0 && idx < SKINS.length ? idx : 0;
   });
-  const [userPhoto, setUserPhoto] = useState<string | null>(() => loadJSON<string | null>("ma-fan-photo", null));
+  const [userPhoto, setUserPhoto] = useState<string | null>(null);
   const [rawPhoto, setRawPhoto] = useState<string | null>(null);
   const [cropSrc, setCropSrc] = useState<string | null>(null);
-  const [card, setCard] = useState<Card | null>(saved);
+  const [card, setCard] = useState<Card | null>(null);
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
-    if (card) saveJSON("ma-fan-card", card);
-  }, [card]);
-
-  useEffect(() => {
     saveJSON("ma-card-skin", skinIndex);
   }, [skinIndex]);
-
-  useEffect(() => {
-    saveJSON("ma-fan-photo", userPhoto);
-  }, [userPhoto]);
 
   const skin = SKINS[skinIndex];
   const valid = name.trim().length >= 2;
   const preview: Card = {
-    name: name.trim() || "Aap ka Naam",
-    city: city.trim() || "Pakistan",
+    name: name.trim() || "Umair",
+    city: city.trim() || "Lahore",
     vibe,
     code: card?.code ?? "MA-••••",
     since: card?.since ?? "Today",
@@ -672,7 +663,7 @@ export default function FanCard() {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   maxLength={22}
-                  placeholder="Aap ka naam"
+                  placeholder="Umair"
                   className="w-full rounded-xl border border-edge bg-ink/70 px-4 py-3 text-sm text-cream placeholder:text-fog/50 focus:border-gold focus:outline-none"
                 />
               </label>
@@ -684,7 +675,7 @@ export default function FanCard() {
                   value={city}
                   onChange={(e) => setCity(e.target.value)}
                   maxLength={20}
-                  placeholder="Lahore, Okara, Karachi…"
+                  placeholder="Lahore"
                   className="w-full rounded-xl border border-edge bg-ink/70 px-4 py-3 text-sm text-cream placeholder:text-fog/50 focus:border-gold focus:outline-none"
                 />
               </label>
