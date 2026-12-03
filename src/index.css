@@ -1,16 +1,16 @@
 @import "tailwindcss";
 
-/* Refined charcoal dark theme — softer than pure black, with champagne gold */
-@property --color-ink { syntax: "<color>"; inherits: true; initial-value: #17171c; }
-@property --color-coal { syntax: "<color>"; inherits: true; initial-value: #202027; }
-@property --color-panel { syntax: "<color>"; inherits: true; initial-value: #292932; }
-@property --color-edge { syntax: "<color>"; inherits: true; initial-value: #3a3943; }
-@property --color-cream { syntax: "<color>"; inherits: true; initial-value: #f5f0e8; }
-@property --color-fog { syntax: "<color>"; inherits: true; initial-value: #b7b0a6; }
-@property --color-gold { syntax: "<color>"; inherits: true; initial-value: #d4af5a; }
+/* Refined Midnight Charcoal Dark Theme — deep obsidian, elevated surfaces, champagne gold */
+@property --color-ink { syntax: "<color>"; inherits: true; initial-value: #0c0c11; }
+@property --color-coal { syntax: "<color>"; inherits: true; initial-value: #13131b; }
+@property --color-panel { syntax: "<color>"; inherits: true; initial-value: #191924; }
+@property --color-edge { syntax: "<color>"; inherits: true; initial-value: #2b2937; }
+@property --color-cream { syntax: "<color>"; inherits: true; initial-value: #f7f2e9; }
+@property --color-fog { syntax: "<color>"; inherits: true; initial-value: #b8b1a6; }
+@property --color-gold { syntax: "<color>"; inherits: true; initial-value: #dfb862; }
 @property --color-tik { syntax: "<color>"; inherits: true; initial-value: #e1305c; }
 @property --color-ice { syntax: "<color>"; inherits: true; initial-value: #5ec7be; }
-@property --color-volt { syntax: "<color>"; inherits: true; initial-value: #d4af5a; }
+@property --color-volt { syntax: "<color>"; inherits: true; initial-value: #dfb862; }
 @property --color-grape { syntax: "<color>"; inherits: true; initial-value: #9a82db; }
 @property --color-mint { syntax: "<color>"; inherits: true; initial-value: #43b581; }
 
@@ -19,13 +19,13 @@
   --font-body: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
   --font-urdu: "Noto Nastaliq Urdu", serif;
 
-  --color-ink: #17171c;
-  --color-coal: #202027;
-  --color-panel: #292932;
-  --color-edge: #3a3943;
-  --color-cream: #f5f0e8;
-  --color-fog: #b7b0a6;
-  --color-gold: #d4af5a;
+  --color-ink: #0c0c11;
+  --color-coal: #13131b;
+  --color-panel: #191924;
+  --color-edge: #2b2937;
+  --color-cream: #f7f2e9;
+  --color-fog: #b8b1a6;
+  --color-gold: #dfb862;
   --color-tik: #e1305c;
   --color-ice: #5ec7be;
   --color-volt: #d4af5a;
@@ -69,7 +69,8 @@ html {
 
 body {
   min-height: 100dvh;
-  background: var(--color-ink);
+  background-color: var(--color-ink);
+  background-image: radial-gradient(ellipse 80% 45% at 50% -5%, rgba(223, 184, 98, 0.085), transparent 70%);
   color: var(--color-cream);
   font-family: var(--font-body);
   overflow-x: clip;
@@ -96,7 +97,7 @@ body {
 
 /* Subtle editorial gradient text */
 .grad-text {
-  background: linear-gradient(120deg, var(--color-cream) 0%, var(--color-gold) 55%, #f0d794 100%);
+  background: linear-gradient(120deg, var(--color-cream) 0%, var(--color-gold) 52%, #f5e2ae 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
