@@ -203,17 +203,26 @@ export function Footer() {
           <p className="text-center text-fog/85 sm:text-left">
             © 2026 Mahar Abubakar · All rights reserved
           </p>
-          <p className="text-center text-sm font-semibold tracking-normal text-cream sm:text-right sm:text-base">
-            Developed by{" "}
-            <a
-              href="https://umair-siddique.vercel.app/"
-              target="_blank"
-              rel="noreferrer"
-              className="font-extrabold text-gold underline decoration-gold/50 underline-offset-4 transition-colors hover:text-cream hover:decoration-cream"
-            >
-              Umair Siddique
-            </a>
-          </p>
+          <div className="flex justify-center sm:justify-end">
+            <div className="inline-flex items-center gap-3 rounded-full border border-gold/50 bg-gradient-to-r from-gold/15 via-panel to-gold/10 px-5 py-2.5 shadow-[0_0_24px_rgba(212,175,55,0.12)] ring-1 ring-gold/10">
+              <span aria-hidden="true" className="grid h-7 w-7 place-items-center rounded-full bg-gold text-sm font-black text-ink shadow-md">
+                ✦
+              </span>
+              <span className="flex flex-col text-left leading-tight">
+                <span className="text-[9px] font-extrabold uppercase tracking-[0.22em] text-fog">
+                  Developed by
+                </span>
+                <a
+                  href="https://umair-siddique.vercel.app/"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="mt-0.5 font-display text-base font-extrabold tracking-wide text-gold transition-colors hover:text-cream sm:text-lg"
+                >
+                  Umair Siddique
+                </a>
+              </span>
+            </div>
+          </div>
         </div>
       </div>
     </footer>
