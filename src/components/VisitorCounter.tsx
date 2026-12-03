@@ -1,28 +1,27 @@
 import { useEffect, useRef } from "react";
 
 export default function VisitorCounter() {
-  const counterRef = useRef<HTMLSpanElement>(null);
+  const counterRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const counter = counterRef.current;
     if (!counter) return;
 
-    // CounterAPI's official embed reads these attributes from the element.
-    counter.setAttribute("key", "website-visitors");
+    // CounterAPI's documented embed reads configuration from the .counterapi element.
+    counter.setAttribute("ns", "mahar-abubakar.vercel.app");
     counter.setAttribute("action", "view");
+    counter.setAttribute("key", "website-visitors");
     counter.setAttribute("noCss", "true");
     counter.setAttribute("noIcon", "true");
-    counter.setAttribute("label", "");
 
-    const script = document.createElement("script");
-    script.src = "https://counterapi.com/c.js?ns=mahar-abubakar.vercel.app";
-    script.async = true;
-    document.head.appendChild(script);
-
-    return () => {
-      script.remove();
-      counter.textContent = "";
-    };
+    // Load the embed once, after the counter element is present in the DOM.
+    if (!document.getElementById("counterapi-embed-script")) {
+      const script = document.createElement("script");
+      script.id = "counterapi-embed-script";
+      script.src = "https://counterapi.com/c.js";
+      script.async = true;
+      document.head.appendChild(script);
+    }
   }, []);
 
   return (
@@ -40,9 +39,9 @@ export default function VisitorCounter() {
         <span className="text-[9px] font-bold uppercase tracking-[0.18em] text-fog">
           Website visitors
         </span>
-        <span
+        <div
           ref={counterRef}
-          className="counterapi font-display text-base font-extrabold tabular-nums text-gold"
+          className="counterapi min-h-5 font-display text-base font-extrabold tabular-nums text-gold"
           aria-live="polite"
         />
       </span>
