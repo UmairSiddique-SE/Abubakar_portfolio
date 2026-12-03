@@ -199,32 +199,46 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-edge pt-6 text-sm text-fog sm:flex-row">
-          <p className="text-center text-fog/85 sm:text-left">
-            © 2026 Mahar Abubakar · All rights reserved
-          </p>
-          <div className="flex justify-center sm:justify-end">
-            <div className="inline-flex items-center gap-3 rounded-full border border-gold/50 bg-gradient-to-r from-gold/15 via-panel to-gold/10 px-5 py-2.5 shadow-[0_0_24px_rgba(212,175,55,0.12)] ring-1 ring-gold/10">
-              <span aria-hidden="true" className="grid h-7 w-7 place-items-center rounded-full bg-gold text-sm font-black text-ink shadow-md">
-                ✦
-              </span>
-              <span className="flex flex-col text-left leading-tight">
-                <span className="text-[9px] font-extrabold uppercase tracking-[0.22em] text-fog">
-                  Developed by
+        <div className="mt-12 border-t border-edge pt-7">
+          <div className="relative overflow-hidden rounded-2xl border border-gold/40 bg-gradient-to-r from-gold/15 via-panel to-gold/10 px-5 py-5 shadow-[0_12px_40px_rgba(212,175,55,0.10)] sm:px-7 sm:py-6">
+            <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-12 h-36 w-36 rounded-full bg-gold/10 blur-2xl" />
+            <div className="relative flex flex-col items-center justify-between gap-4 text-center sm:flex-row sm:text-left">
+              <div className="flex items-center gap-3">
+                <span aria-hidden="true" className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-gold/40 bg-gold/15 text-xl text-gold">
+                  ✦
+                </span>
+                <div>
+                  <p className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-gold">
+                    Need a website?
+                  </p>
+                  <p className="mt-1 text-sm font-medium text-cream sm:text-base">
+                    Let’s build a great one for you.
+                  </p>
+                </div>
+              </div>
+              <div className="flex flex-col items-center gap-1 sm:items-end">
+                <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-fog">
+                  Designed &amp; developed by
                 </span>
                 <a
                   href="https://umair-siddique.vercel.app/"
                   target="_blank"
                   rel="noreferrer"
-                  className="mt-0.5 font-display text-base font-extrabold tracking-wide text-gold transition-colors hover:text-cream sm:text-lg"
+                  className="inline-flex items-center gap-2 rounded-full border border-gold/60 bg-gold px-5 py-2.5 font-display text-base font-extrabold tracking-wide text-ink shadow-lg shadow-gold/15 transition-all hover:-translate-y-0.5 hover:bg-cream focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold sm:text-lg"
                 >
                   Umair Siddique
+                  <span aria-hidden="true">↗</span>
                 </a>
-                <span className="mt-1 text-[10px] font-medium tracking-wide text-cream/80 sm:text-xs">
-                  Anyone can create a website
+                <span className="text-[10px] text-fog">
+                  Click my name to explore my work
                 </span>
-              </span>
+              </div>
             </div>
+          </div>
+          <div className="mt-5 flex justify-center sm:justify-start">
+            <p className="text-center text-xs text-fog/75 sm:text-left">
+              © 2026 Mahar Abubakar · All rights reserved
+            </p>
           </div>
         </div>
       </div>
