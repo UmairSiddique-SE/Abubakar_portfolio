@@ -5,10 +5,9 @@ import { MapPinIcon, PlayIcon, TikTokIcon, WhatsAppIcon } from "./Icons";
 export function Collab() {
   const [name, setName] = useState("");
   const [city, setCity] = useState("");
-  const [purpose, setPurpose] = useState("");
   const [message, setMessage] = useState("");
 
-  const whatsappMessage = buildWhatsAppMessage({ name, city, purpose, message });
+  const whatsappMessage = buildWhatsAppMessage({ name, city, purpose: "", message });
 
   const sendWhatsApp = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -76,17 +75,6 @@ export function Collab() {
                     />
                   </label>
                 </div>
-
-                <label className="block text-left text-xs font-semibold text-fog" htmlFor="whatsapp-purpose">
-                  What is this about? <span className="font-normal text-fog/60">(optional)</span>
-                  <input
-                    id="whatsapp-purpose"
-                    value={purpose}
-                    onChange={(event) => setPurpose(event.target.value)}
-                    placeholder="Collaboration, booking, shoutout, fan message..."
-                    className="mt-2 min-h-12 w-full rounded-xl border border-edge bg-panel px-4 py-3 text-sm text-cream placeholder:text-fog/55 outline-none transition-colors focus:border-[#25D366] focus:ring-2 focus:ring-[#25D366]/20"
-                  />
-                </label>
 
                 <label className="block text-left text-xs font-semibold text-fog" htmlFor="whatsapp-message">
                   Your message *
