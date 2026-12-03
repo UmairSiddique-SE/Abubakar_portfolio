@@ -1,30 +1,27 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const COUNTER_URL =
   "https://counterapi.com/api/mahar-abubakar.vercel.app/view/website-visitors";
-const VISIT_MARKER = "mahar-site-visitor-counted-at";
-const ONE_DAY = 24 * 60 * 60 * 1000;
 
 type CounterResponse = { value?: number; count?: number };
 
 export default function VisitorCounter() {
   const [visits, setVisits] = useState<number | null>(null);
+  const countedThisMount = useRef(false);
 
   useEffect(() => {
+    // Count once for each page load, while avoiding duplicate effects in
+    // React StrictMode during development.
+    if (countedThisMount.current) return;
+    countedThisMount.current = true;
+
     let active = true;
 
-    const loadCount = async () => {
-      const now = Date.now();
-      const lastCounted = Number(localStorage.getItem(VISIT_MARKER) || 0);
-      const isNewVisit = !lastCounted || now - lastCounted >= ONE_DAY;
-
-      // Mark immediately so React StrictMode or quick rerenders cannot
-      // increment the same browser visit twice.
-      if (isNewVisit) localStorage.setItem(VISIT_MARKER, String(now));
-
+    const countVisit = async () => {
       try {
-        const url = isNewVisit ? COUNTER_URL : `${COUNTER_URL}?readOnly=true`;
-        const response = await fetch(url, {
+        // The /view endpoint increments the persistent server-side total.
+        // No browser-side time limit or localStorage marker is used.
+        const response = await fetch(COUNTER_URL, {
           method: "GET",
           headers: { Accept: "application/json" },
           cache: "no-store",
@@ -36,12 +33,11 @@ export default function VisitorCounter() {
         if (!Number.isFinite(count)) throw new Error("Invalid visitor count");
         if (active) setVisits(count);
       } catch {
-        if (isNewVisit) localStorage.removeItem(VISIT_MARKER);
         // Keep the footer clean if the external counter is temporarily unavailable.
       }
     };
 
-    void loadCount();
+    void countVisit();
     return () => {
       active = false;
     };
