@@ -460,20 +460,20 @@ async function drawCardCanvas(
 
   // RIGHT SIDE: User uploaded cropped photo (or monogram placeholder)
   if (userImg) {
-    drawCroppedRoundedImage(ctx, userImg, W - 266, 52, 210, 32, skin.accent, 4);
+    drawCroppedRoundedImage(ctx, userImg, W - 296, 48, 250, 34, skin.accent, 4);
   } else {
     ctx.fillStyle = hexAlpha(skin.accent, 0.12);
-    roundRect(ctx, W - 266, 52, 210, 210, 32);
+    roundRect(ctx, W - 296, 48, 250, 250, 34);
     ctx.fill();
     ctx.strokeStyle = hexAlpha(skin.accent, 0.45);
     ctx.lineWidth = 2;
-    roundRect(ctx, W - 266, 52, 210, 210, 32);
+    roundRect(ctx, W - 296, 48, 250, 250, 34);
     ctx.stroke();
     ctx.fillStyle = skin.accent;
-    ctx.font = '700 68px "Cormorant Garamond", Georgia, serif';
+    ctx.font = '700 80px "Cormorant Garamond", Georgia, serif';
     const initial = (card.name.trim()[0] || "M").toUpperCase();
     const tw = ctx.measureText(initial).width;
-    ctx.fillText(initial, W - 161 - tw / 2, 178);
+    ctx.fillText(initial, W - 171 - tw / 2, 198);
   }
 
   // Member name
@@ -885,7 +885,7 @@ export default function FanCard() {
                       type="button"
                       onClick={userPhoto ? () => setCropSrc(rawPhoto || userPhoto) : openFilePicker}
                       aria-label={userPhoto ? "Adjust or crop your photo" : "Select your photo for card"}
-                      className="group relative flex h-20 w-20 shrink-0 flex-col items-center justify-center overflow-hidden rounded-2xl border-2 transition-transform hover:scale-105 sm:h-28 sm:w-28"
+                      className="group relative flex h-24 w-24 shrink-0 flex-col items-center justify-center overflow-hidden rounded-2xl border-2 transition-transform hover:scale-105 sm:h-36 sm:w-36"
                       style={{
                         borderColor: skin.accent,
                         borderStyle: userPhoto ? "solid" : "dashed",
