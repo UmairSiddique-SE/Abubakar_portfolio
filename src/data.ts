@@ -1,6 +1,5 @@
 export const SITE_URL = "https://mahar-abubakar.vercel.app";
 export const HANDLE = "@funnyvelog607";
-export const WHATSAPP_DISPLAY = "+92 324 1082964";
 export const WHATSAPP_URL = "https://wa.me/923241082964";
 export function buildWhatsAppMessage(input: {
   name: string;
@@ -149,6 +148,6 @@ export const FAQS = [
   },
   {
     q: "How can brands collaborate with Mahar Abubakar and Mahar Squad?",
-    a: "Brands and event organizers can submit a proposal in the Collaboration section below or message directly on the official business WhatsApp (+92 324 1082964). Mahar Ilyas manages brand partnerships and scheduling.",
+    a: "Brands and event organizers can submit a proposal through the Collaboration section below and contact the management team on WhatsApp. Mahar Ilyas manages brand partnerships and scheduling.",
   },
 ];
