@@ -110,9 +110,9 @@ export type Theme = "dark" | "light";
 export function useTheme() {
   const [theme, setTheme] = useState<Theme>(() => {
     try {
-      return localStorage.getItem("ma-theme") === "light" ? "light" : "dark";
+      return localStorage.getItem("ma-theme") === "dark" ? "dark" : "light";
     } catch {
-      return "dark";
+      return "light";
     }
   });
 
