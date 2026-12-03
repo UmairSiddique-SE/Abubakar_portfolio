@@ -52,7 +52,7 @@ interface TikTokApiResponse {
 
 const DEFAULT_PROFILE: TikTokProfile = {
   uniqueId: CREATOR_ID,
-  nickname: "Abubakar Mahar",
+  nickname: "Mahar Abubakar",
   avatar: "/images/tiktok-avatar.jpg",
   bio: "funny 🤣😆 videos · Punjab, Pakistan",
   verified: false,
@@ -178,16 +178,16 @@ export default function TikTokLive() {
     const itemListElement = videos.slice(0, 9).map((video, index) => ({
       "@type": "VideoObject",
       "@id": video.url + "#video",
-      name: video.desc || "Abubakar Mahar (@funnyvelog607) TikTok video",
-      description: video.desc || "Original TikTok video by Abubakar Mahar (@funnyvelog607).",
+      name: video.desc || "Mahar Abubakar (@funnyvelog607) TikTok video",
+      description: video.desc || "Original TikTok video by Mahar Abubakar (@funnyvelog607).",
       thumbnailUrl: video.cover ? [video.cover] : undefined,
-      uploadDate: video.createTime > 0 ? new Date(video.createTime * 1000).toISOString() : undefined,
+      uploadDate: (video.createTime ?? 0) > 0 ? new Date((video.createTime ?? 0) * 1000).toISOString() : undefined,
       embedUrl: video.embedUrl || `https://www.tiktok.com/player/v1/${video.id}`,
       url: video.url,
       isFamilyFriendly: true,
       publisher: {
         "@type": "Person",
-        name: "Abubakar Mahar",
+        name: "Mahar Abubakar",
         url: "https://mahar-abubakar.vercel.app/",
       },
       position: index + 1,
@@ -199,7 +199,7 @@ export default function TikTokLive() {
     script.textContent = JSON.stringify({
       "@context": "https://schema.org",
       "@type": "ItemList",
-      name: "Original TikTok Videos by Abubakar Mahar",
+      name: "Original TikTok Videos by Mahar Abubakar",
       itemListElement,
     });
     document.head.appendChild(script);

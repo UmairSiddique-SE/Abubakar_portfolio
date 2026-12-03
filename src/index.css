@@ -111,8 +111,8 @@ body {
 }
 
 .stroke-faint {
-  -webkit-text-stroke: 1px color-mix(in oklab, var(--color-cream) 12%, transparent);
-  color: transparent;
+  -webkit-text-stroke: 1.5px color-mix(in oklab, var(--color-gold) 45%, var(--color-edge));
+  color: color-mix(in oklab, var(--color-cream) 7%, transparent);
 }
 
 .glass {

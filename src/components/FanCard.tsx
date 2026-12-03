@@ -517,7 +517,7 @@ export default function FanCard() {
                     >
                       <img
                         src="/images/abubakar-hero.jpg"
-                        alt="Abubakar Mahar"
+                        alt="Mahar Abubakar"
                         className="h-full w-full object-cover"
                       />
                     </div>

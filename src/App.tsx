@@ -31,7 +31,7 @@ class ErrorBoundary extends Component<
     if (this.state.hasError) {
       return (
         <div className="flex min-h-screen flex-col items-center justify-center bg-ink px-6 text-center text-cream">
-          <h1 className="font-display text-3xl font-bold">Abubakar Mahar Official</h1>
+          <h1 className="font-display text-3xl font-bold">Mahar Abubakar Official</h1>
           <p className="mt-2 max-w-md text-sm text-fog">
             A display error occurred. Please reload the page or visit{" "}
             <a href="https://www.tiktok.com/@funnyvelog607" className="text-gold underline">

@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { SOCIALS, WHATSAPP_URL, buildWhatsAppMessage } from "../data";
-import { MailIcon, MapPinIcon, PlayIcon, TikTokIcon } from "./Icons";
+import { SOCIALS, WHATSAPP_DISPLAY, WHATSAPP_URL, buildWhatsAppMessage } from "../data";
+import { MapPinIcon, PlayIcon, TikTokIcon, WhatsAppIcon } from "./Icons";
 
 export function Collab() {
   const [name, setName] = useState("");
@@ -121,39 +121,44 @@ export function Collab() {
 export function Footer() {
   return (
     <footer className="relative border-t border-edge bg-ink">
-      <div className="mx-auto max-w-7xl px-4 pb-10 pt-16 sm:px-6 lg:px-8">
-        <p className="stroke-faint select-none text-center font-display text-[clamp(2.4rem,8vw,6.2rem)] font-bold leading-none tracking-tight">
-          ABUBAKAR MAHAR
+      <div className="mx-auto max-w-7xl px-4 pb-10 pt-14 sm:px-6 sm:pt-16 lg:px-8">
+        <p className="stroke-faint select-none whitespace-nowrap text-center font-display text-[clamp(1.85rem,7.2vw,5.8rem)] font-bold leading-none tracking-tight">
+          MAHAR ABUBAKAR
         </p>
 
-        <div className="mt-12 grid gap-10 md:grid-cols-[2fr_1fr_1fr]">
+        <div className="mt-10 grid gap-10 sm:mt-12 md:grid-cols-[1.5fr_1fr_1fr]">
           <div>
             <div className="flex items-center gap-3">
-              <span className="grid h-10 w-10 place-items-center rounded-xl border border-gold/50 bg-panel font-display text-lg font-bold text-gold">
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-gold/50 bg-panel font-display text-lg font-bold text-gold">
                 M
               </span>
-              <span className="font-display text-lg font-bold tracking-wide text-cream">
-                Abubakar Mahar
+              <span className="font-display text-xl font-bold tracking-wide text-cream">
+                Mahar Abubakar
               </span>
             </div>
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-fog">
-              Punjab ki galiyon se, dilon tak. Comedy, trends aur desi kahaniyan — Abubakar Mahar aur Mahar Squad ke saath.
+              Punjab ki galiyon se, dilon tak. Comedy, trends aur desi kahaniyan — Mahar Abubakar aur Mahar Squad ke saath.
             </p>
-            <p className="mt-3 font-urdu text-lg leading-loose text-gold/85" dir="rtl">
+            <p
+              lang="ur"
+              dir="rtl"
+              className="mt-3 block w-fit font-urdu text-lg leading-[2.2] text-gold"
+            >
               شکریہ — محبت جاری رکھیں
             </p>
-            <div className="mt-5 flex gap-2.5">
+            <div className="mt-5 flex items-center gap-2.5">
               {[
                 { href: SOCIALS.tiktok, icon: TikTokIcon, label: "TikTok" },
                 { href: "#live", icon: PlayIcon, label: "Videos" },
-                { href: WHATSAPP_URL, icon: MailIcon, label: "WhatsApp" },
+                { href: WHATSAPP_URL, icon: WhatsAppIcon, label: "WhatsApp" },
               ].map((s) => (
                 <a
                   key={s.label}
                   href={s.href}
                   {...(s.href.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})}
                   aria-label={s.label}
-                  className="grid h-10 w-10 place-items-center rounded-lg border border-edge text-fog transition-colors hover:border-gold/50 hover:text-gold"
+                  title={s.label}
+                  className="grid h-10 w-10 place-items-center rounded-xl border border-edge bg-panel/60 text-fog transition-colors hover:border-gold/60 hover:text-gold"
                 >
                   <s.icon className="h-4.5 w-4.5" />
                 </a>
@@ -166,7 +171,7 @@ export function Footer() {
             <ul className="mt-4 space-y-2.5 text-sm">
               {[
                 ["#live", "Squad TikTok Feed"],
-                ["#about", "About Abubakar Mahar"],
+                ["#about", "About Mahar Abubakar"],
                 ["#squad", "Meet the Mahar Squad"],
                 ["#card", "Create Member Card"],
                 ["/creators/", "Creator Profiles Directory"],
@@ -183,14 +188,24 @@ export function Footer() {
 
           <div>
             <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-fog">Contact</p>
-            <ul className="mt-4 space-y-2.5 text-sm text-fog">
+            <ul className="mt-4 space-y-3 text-sm text-fog">
               <li>
                 <a href="#collab" className="transition-colors hover:text-gold">
                   Brand collaborations
                 </a>
               </li>
-              <li className="flex items-center gap-1.5">
-                <MapPinIcon className="h-3.5 w-3.5 text-gold" /> Punjab, Pakistan
+              <li>
+                <a
+                  href={WHATSAPP_URL}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-2 transition-colors hover:text-gold"
+                >
+                  <WhatsAppIcon className="h-4 w-4 text-mint" /> {WHATSAPP_DISPLAY}
+                </a>
+              </li>
+              <li className="flex items-center gap-2">
+                <MapPinIcon className="h-4 w-4 text-gold" /> Punjab, Pakistan
               </li>
             </ul>
           </div>
@@ -198,7 +213,7 @@ export function Footer() {
 
         <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-edge pt-6 text-sm text-fog sm:flex-row">
           <p className="text-center text-fog/85 sm:text-left">
-            © 2026 Abubakar Mahar · All rights reserved
+            © 2026 Mahar Abubakar · All rights reserved
           </p>
           <p className="rounded-full border border-gold/35 bg-panel px-4 py-1.5 text-xs font-semibold text-cream">
             Developed by <span className="font-bold text-gold">Umair Siddique</span>

@@ -9,7 +9,7 @@ const DEFAULT_HANDLE = "funnyvelog607";
  */
 const VERIFIED_HANDLES: Record<string, { name: string; bio: string; fallbackAvatar: string }> = {
   funnyvelog607: {
-    name: "Abubakar Mahar",
+    name: "Mahar Abubakar",
     bio: "funny 🤣😆 videos · Punjab, Pakistan",
     fallbackAvatar: "/images/tiktok-avatar.jpg",
   },

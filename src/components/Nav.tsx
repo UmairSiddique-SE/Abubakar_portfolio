@@ -75,14 +75,14 @@ export default function Nav() {
           <span className="h-10 w-10 shrink-0 overflow-hidden rounded-full border-2 border-gold/60 bg-panel shadow-sm transition-transform duration-300 group-hover:scale-105">
             <img
               src="/images/abubakar-hero.jpg"
-              alt="Abubakar Mahar"
+              alt="Mahar Abubakar"
               className="h-full w-full object-cover object-center"
               loading="eager"
             />
           </span>
           <span className="min-w-0 leading-tight">
             <span className="block truncate font-display text-base font-bold tracking-wide text-cream sm:text-lg">
-              Abubakar Mahar
+              Mahar Abubakar
             </span>
             <span className="block truncate text-[9px] font-semibold uppercase tracking-[0.2em] text-fog sm:text-[10px] sm:tracking-[0.26em]">
               Official Creator Hub

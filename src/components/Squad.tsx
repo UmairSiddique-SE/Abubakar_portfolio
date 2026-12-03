@@ -219,7 +219,7 @@ export default function Squad() {
             <button
               type="button"
               onClick={() => openMember(leader)}
-              aria-label="Open Abubakar Mahar quick profile"
+              aria-label="Open Mahar Abubakar quick profile"
               className="group relative overflow-hidden bg-coal text-left"
             >
               <img

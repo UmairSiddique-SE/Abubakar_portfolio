@@ -108,7 +108,7 @@ export default function Hero() {
             <div className="relative aspect-[4/5] overflow-hidden rounded-[1.5rem] bg-coal">
               <img
                 src="/images/abubakar-hero.jpg"
-                alt="Abubakar Mahar (@funnyvelog607) — Pakistani TikTok Star"
+                alt="Mahar Abubakar (@funnyvelog607) — Pakistani TikTok Star"
                 loading="eager"
                 className="h-full w-full object-cover object-center transition-transform duration-1000 ease-out hover:scale-[1.045]"
               />
@@ -120,7 +120,7 @@ export default function Hero() {
                     Captain · Mahar Squad
                   </p>
                   <p className="font-display text-2xl font-bold text-[#f5f0e8]">
-                    Abubakar Mahar
+                    Mahar Abubakar
                   </p>
                   <p className="font-mono text-xs text-[#f5f0e8]/80">{HANDLE}</p>
                 </div>
