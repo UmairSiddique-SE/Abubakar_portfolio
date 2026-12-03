@@ -203,8 +203,16 @@ export function Footer() {
           <p className="text-center text-fog/85 sm:text-left">
             © 2026 Mahar Abubakar · All rights reserved
           </p>
-          <p className="rounded-full border border-gold/35 bg-panel px-4 py-1.5 text-xs font-semibold text-cream">
-            Developed by <span className="font-bold text-gold">Umair Siddique</span>
+          <p className="text-center text-xs font-medium tracking-wide text-fog sm:text-right">
+            Designed &amp; Developed by{" "}
+            <a
+              href="https://umair-siddique.vercel.app/"
+              target="_blank"
+              rel="noreferrer"
+              className="font-semibold text-gold underline-offset-4 transition-colors hover:text-cream hover:underline"
+            >
+              Umair Siddique
+            </a>
           </p>
         </div>
       </div>
