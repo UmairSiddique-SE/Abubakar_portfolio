@@ -8,6 +8,7 @@ const LINKS = [
   { id: "live", label: "Videos" },
   { id: "about", label: "About" },
   { id: "squad", label: "Squad" },
+  { id: "card", label: "Create Card" },
   { id: "faq", label: "FAQ" },
   { id: "collab", label: "Collab" },
 ];
@@ -168,7 +169,7 @@ export default function Nav() {
       >
         <ul className="grid grid-cols-2 gap-2 px-4 py-3">
           {LINKS.map((l, i) => (
-            <li key={l.id}>
+            <li key={l.id} className={i === LINKS.length - 1 && LINKS.length % 2 === 1 ? "col-span-2" : ""}>
               <a
                 href={`#${l.id}`}
                 onClick={() => setOpen(false)}

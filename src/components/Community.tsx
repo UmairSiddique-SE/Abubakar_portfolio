@@ -168,6 +168,7 @@ export function Footer() {
                 ["#live", "Squad TikTok Feed"],
                 ["#about", "About Abubakar Mahar"],
                 ["#squad", "Meet the Mahar Squad"],
+                ["#card", "Create Member Card"],
                 ["/creators/", "Creator Profiles Directory"],
                 ["#faq", "FAQ"],
               ].map(([href, label]) => (
