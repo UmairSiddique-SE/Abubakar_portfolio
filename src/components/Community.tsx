@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { SOCIALS, WHATSAPP_DISPLAY, WHATSAPP_URL, buildWhatsAppMessage } from "../data";
 import { MapPinIcon, PlayIcon, TikTokIcon, WhatsAppIcon } from "./Icons";
+import VisitorCounter from "./VisitorCounter";
 
 export function Collab() {
   const [name, setName] = useState("");
@@ -199,7 +200,10 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-12 border-t border-edge pt-7">
+        <div className="mt-10 flex justify-center">
+          <VisitorCounter />
+        </div>
+        <div className="mt-8 border-t border-edge pt-7">
           <div className="relative overflow-hidden rounded-2xl border border-gold/40 bg-gradient-to-r from-gold/15 via-panel to-gold/10 px-5 py-5 shadow-[0_12px_40px_rgba(212,175,55,0.10)] sm:px-7 sm:py-6">
             <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-12 h-36 w-36 rounded-full bg-gold/10 blur-2xl" />
             <div className="relative flex flex-col items-center justify-between gap-4 text-center sm:flex-row sm:text-left">
