@@ -1,46 +1,52 @@
 import { useEffect, useRef, useState } from "react";
 
+type CounterResponse = { value?: number; count?: number };
+
 const COUNTER_URL =
   "https://counterapi.com/api/mahar-abubakar.vercel.app/view/website-visitors";
 
-type CounterResponse = { value?: number; count?: number };
-
 export default function VisitorCounter() {
   const [visits, setVisits] = useState<number | null>(null);
+  const [failed, setFailed] = useState(false);
   const countedThisMount = useRef(false);
 
   useEffect(() => {
-    // Count once for each page load, while avoiding duplicate effects in
-    // React StrictMode during development.
     if (countedThisMount.current) return;
     countedThisMount.current = true;
 
-    let active = true;
+    // JSONP avoids browser CORS restrictions on the public CounterAPI endpoint.
+    const callbackName = `__maharVisitorCount_${Date.now()}_${Math.random().toString(36).slice(2)}`;
+    const script = document.createElement("script");
+    const globalWindow = window as unknown as Record<string, unknown>;
+    let settled = false;
 
-    const countVisit = async () => {
-      try {
-        // The /view endpoint increments the persistent server-side total.
-        // No browser-side time limit or localStorage marker is used.
-        const response = await fetch(COUNTER_URL, {
-          method: "GET",
-          headers: { Accept: "application/json" },
-          cache: "no-store",
-        });
-        if (!response.ok) throw new Error("Visitor counter request failed");
+    const cleanup = () => {
+      delete globalWindow[callbackName];
+      script.remove();
+    };
 
-        const data = (await response.json()) as CounterResponse;
-        const count = Number(data.value ?? data.count);
-        if (!Number.isFinite(count)) throw new Error("Invalid visitor count");
-        if (active) setVisits(count);
-      } catch {
-        // Keep the footer clean if the external counter is temporarily unavailable.
+    globalWindow[callbackName] = (data: CounterResponse) => {
+      settled = true;
+      const count = Number(data?.value ?? data?.count);
+      if (Number.isFinite(count)) {
+        setVisits(count);
+        setFailed(false);
+      } else {
+        setFailed(true);
       }
+      cleanup();
     };
 
-    void countVisit();
-    return () => {
-      active = false;
+    script.src = `${COUNTER_URL}?callback=${callbackName}`;
+    script.async = true;
+    script.onerror = () => {
+      if (settled) return;
+      settled = true;
+      setFailed(true);
+      cleanup();
     };
+
+    document.head.appendChild(script);
   }, []);
 
   return (
@@ -60,7 +66,7 @@ export default function VisitorCounter() {
           Website visitors
         </span>
         <span className="font-display text-base font-extrabold tabular-nums text-gold">
-          {visits === null ? "…" : visits.toLocaleString("en-US")}
+          {visits === null ? (failed ? "Unavailable" : "…") : visits.toLocaleString("en-US")}
         </span>
       </span>
     </div>
