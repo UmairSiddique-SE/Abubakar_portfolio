@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { SOCIALS, WHATSAPP_DISPLAY, WHATSAPP_URL, buildWhatsAppMessage } from "../data";
+import { SOCIALS, WHATSAPP_URL, buildWhatsAppMessage } from "../data";
 import { MapPinIcon, PlayIcon, TikTokIcon, WhatsAppIcon } from "./Icons";
 import VisitorCounter from "./VisitorCounter";
 
@@ -181,16 +181,6 @@ export function Footer() {
               <li>
                 <a href="#collab" className="transition-colors hover:text-gold">
                   Brand collaborations
-                </a>
-              </li>
-              <li>
-                <a
-                  href={WHATSAPP_URL}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-2 transition-colors hover:text-gold"
-                >
-                  <WhatsAppIcon className="h-4 w-4 text-mint" /> {WHATSAPP_DISPLAY}
                 </a>
               </li>
               <li className="flex items-center gap-2">
