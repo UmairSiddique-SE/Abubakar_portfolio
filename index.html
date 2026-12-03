@@ -30,7 +30,7 @@
     <meta name="twitter:description" content="Official creator hub for Mahar Abubakar (@funnyvelog607) — funny TikTok videos, desi comedy, and the Mahar Squad." />
     <meta name="twitter:image" content="https://mahar-abubakar.vercel.app/images/og-preview.jpg?v=5" />
     <meta name="twitter:image:alt" content="Mahar Abubakar (@funnyvelog607) — Official Creator Portrait" />
-    <meta name="theme-color" content="#09090d" />
+    <meta name="theme-color" content="#faf7f2" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -44,11 +44,15 @@
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Noto+Nastaliq+Urdu:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
     <script>
       try {
-        if (localStorage.getItem("ma-theme") === "light") {
-          document.documentElement.classList.add("light");
-          document.documentElement.style.colorScheme = "light";
-        }
-      } catch (e) {}
+        const savedTheme = localStorage.getItem("ma-theme");
+        const theme = savedTheme === "dark" ? "dark" : "light";
+        document.documentElement.classList.toggle("light", theme === "light");
+        document.documentElement.style.colorScheme = theme;
+        document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme === "light" ? "#faf7f2" : "#09090d");
+      } catch (e) {
+        document.documentElement.classList.add("light");
+        document.documentElement.style.colorScheme = "light";
+      }
     </script>
     <script type="application/ld+json">
     {
