@@ -1,7 +1,17 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { HANDLE, SOCIALS } from "../data";
-import { loadJSON, saveJSON, toast } from "../hooks";
-import { CheckIcon, CopyIcon, CrownIcon, FlameIcon, MapPinIcon, TikTokIcon } from "./Icons";
+import { loadJSON, saveJSON, toast, useScrollLock } from "../hooks";
+import {
+  CameraIcon,
+  CheckIcon,
+  CopyIcon,
+  CrownIcon,
+  FlameIcon,
+  MapPinIcon,
+  ScissorsIcon,
+  TikTokIcon,
+  XIcon,
+} from "./Icons";
 
 type Card = { name: string; city: string; vibe: string; code: string; since: string };
 
@@ -82,7 +92,7 @@ function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: numbe
 }
 
 function barcodeWidths(name: string): number[] {
-  const src = name.length ? name : "MAHAR";
+  const src = name.length ? name : "FUNNYVLOG";
   return Array.from({ length: 24 }, (_, i) => 2 + ((src.charCodeAt(i % src.length) * (i + 3)) % 7));
 }
 
@@ -91,7 +101,278 @@ function hexAlpha(hex: string, a: number): string {
   return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
 }
 
-async function drawCardCanvas(card: Card, skin: CardSkin): Promise<HTMLCanvasElement> {
+function loadImageElement(src: string): Promise<HTMLImageElement | null> {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = src;
+  });
+}
+
+function drawCroppedRoundedImage(
+  ctx: CanvasRenderingContext2D,
+  img: HTMLImageElement,
+  x: number,
+  y: number,
+  size: number,
+  radius: number,
+  borderColor: string,
+  borderWidth: number
+) {
+  const scale = Math.max(size / img.naturalWidth, size / img.naturalHeight);
+  const drawW = img.naturalWidth * scale;
+  const drawH = img.naturalHeight * scale;
+  const drawX = x + (size - drawW) / 2;
+  const drawY = y + (size - drawH) / 2;
+
+  ctx.save();
+  roundRect(ctx, x, y, size, size, radius);
+  ctx.clip();
+  ctx.drawImage(img, drawX, drawY, drawW, drawH);
+  ctx.restore();
+
+  ctx.strokeStyle = borderColor;
+  ctx.lineWidth = borderWidth;
+  roundRect(ctx, x, y, size, size, radius);
+  ctx.stroke();
+}
+
+/* ─── Interactive Photo Crop Modal ─── */
+function ImageCropModal({
+  src,
+  onCancel,
+  onApply,
+}: {
+  src: string | null;
+  onCancel: () => void;
+  onApply: (croppedDataUrl: string) => void;
+}) {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const imgRef = useRef<HTMLImageElement | null>(null);
+  const dragRef = useRef<{ active: boolean; x: number; y: number }>({ active: false, x: 0, y: 0 });
+  const [zoom, setZoom] = useState(1.1);
+  const [offset, setOffset] = useState({ x: 0, y: 0 });
+  const [ready, setReady] = useState(false);
+
+  useScrollLock(Boolean(src));
+
+  const renderPreview = useCallback(() => {
+    const cv = canvasRef.current;
+    const img = imgRef.current;
+    if (!cv || !img) return;
+    const ctx = cv.getContext("2d");
+    if (!ctx) return;
+
+    const S = cv.width;
+    ctx.clearRect(0, 0, S, S);
+    ctx.fillStyle = "#111118";
+    ctx.fillRect(0, 0, S, S);
+
+    const baseScale = Math.max(S / img.naturalWidth, S / img.naturalHeight);
+    const scale = baseScale * zoom;
+    const w = img.naturalWidth * scale;
+    const h = img.naturalHeight * scale;
+    const maxOffsetX = Math.max(0, (w - S) / 2);
+    const maxOffsetY = Math.max(0, (h - S) / 2);
+    const clampedX = Math.max(-maxOffsetX, Math.min(maxOffsetX, offset.x));
+    const clampedY = Math.max(-maxOffsetY, Math.min(maxOffsetY, offset.y));
+    const drawX = (S - w) / 2 + clampedX;
+    const drawY = (S - h) / 2 + clampedY;
+
+    ctx.drawImage(img, drawX, drawY, w, h);
+  }, [zoom, offset]);
+
+  useEffect(() => {
+    if (!src) {
+      imgRef.current = null;
+      setReady(false);
+      return;
+    }
+    setZoom(1.1);
+    setOffset({ x: 0, y: 0 });
+    let cancelled = false;
+    void loadImageElement(src).then((img) => {
+      if (cancelled || !img) return;
+      imgRef.current = img;
+      setReady(true);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [src]);
+
+  useEffect(() => {
+    if (ready) renderPreview();
+  }, [ready, renderPreview]);
+
+  useEffect(() => {
+    if (!src) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onCancel();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [src, onCancel]);
+
+  if (!src) return null;
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    e.currentTarget.setPointerCapture(e.pointerId);
+    dragRef.current = { active: true, x: e.clientX, y: e.clientY };
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (!dragRef.current.active || !imgRef.current || !canvasRef.current) return;
+    const dx = e.clientX - dragRef.current.x;
+    const dy = e.clientY - dragRef.current.y;
+    dragRef.current = { active: true, x: e.clientX, y: e.clientY };
+
+    const S = canvasRef.current.width;
+    const baseScale = Math.max(S / imgRef.current.naturalWidth, S / imgRef.current.naturalHeight);
+    const scale = baseScale * zoom;
+    const maxOffsetX = Math.max(0, (imgRef.current.naturalWidth * scale - S) / 2);
+    const maxOffsetY = Math.max(0, (imgRef.current.naturalHeight * scale - S) / 2);
+
+    setOffset((prev) => ({
+      x: Math.max(-maxOffsetX, Math.min(maxOffsetX, prev.x + dx)),
+      y: Math.max(-maxOffsetY, Math.min(maxOffsetY, prev.y + dy)),
+    }));
+  };
+
+  const handlePointerUp = () => {
+    dragRef.current.active = false;
+  };
+
+  const applyCrop = () => {
+    const img = imgRef.current;
+    const previewCv = canvasRef.current;
+    if (!img || !previewCv) return;
+
+    const OUT = 360;
+    const outCv = document.createElement("canvas");
+    outCv.width = OUT;
+    outCv.height = OUT;
+    const ctx = outCv.getContext("2d");
+    if (!ctx) return;
+
+    const previewS = previewCv.width;
+    const ratio = OUT / previewS;
+    const baseScale = Math.max(OUT / img.naturalWidth, OUT / img.naturalHeight);
+    const scale = baseScale * zoom;
+    const w = img.naturalWidth * scale;
+    const h = img.naturalHeight * scale;
+    const maxOffsetX = Math.max(0, (w - OUT) / 2);
+    const maxOffsetY = Math.max(0, (h - OUT) / 2);
+    const ox = Math.max(-maxOffsetX, Math.min(maxOffsetX, offset.x * ratio));
+    const oy = Math.max(-maxOffsetY, Math.min(maxOffsetY, offset.y * ratio));
+
+    ctx.drawImage(img, (OUT - w) / 2 + ox, (OUT - h) / 2 + oy, w, h);
+    onApply(outCv.toDataURL("image/jpeg", 0.9));
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-[130] flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Crop your photo"
+      onClick={onCancel}
+    >
+      <div
+        className="w-full max-w-md rounded-3xl border border-edge bg-panel p-5 shadow-2xl sm:p-6"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-center justify-between border-b border-edge pb-3">
+          <div className="flex items-center gap-2">
+            <ScissorsIcon className="h-4 w-4 text-gold" />
+            <h3 className="font-display text-xl font-bold text-cream">Crop Your Photo</h3>
+          </div>
+          <button
+            type="button"
+            onClick={onCancel}
+            aria-label="Close crop modal"
+            className="grid h-8 w-8 place-items-center rounded-lg border border-edge text-fog hover:border-gold hover:text-gold"
+          >
+            <XIcon className="h-4 w-4" />
+          </button>
+        </div>
+
+        <p className="mt-3 text-xs text-fog">
+          Photo ko drag karein aur zoom slider se adjust karke card par set karein.
+        </p>
+
+        <div className="relative mx-auto mt-4 aspect-square w-full max-w-[280px] overflow-hidden rounded-2xl border-2 border-gold/60 bg-coal touch-none">
+          <canvas
+            ref={canvasRef}
+            width={280}
+            height={280}
+            onPointerDown={handlePointerDown}
+            onPointerMove={handlePointerMove}
+            onPointerUp={handlePointerUp}
+            onPointerCancel={handlePointerUp}
+            className="h-full w-full cursor-grab active:cursor-grabbing"
+          />
+          <div
+            className="pointer-events-none absolute inset-3 rounded-2xl border border-dashed border-white/45"
+            aria-hidden="true"
+          />
+        </div>
+
+        <div className="mt-4 space-y-2">
+          <div className="flex items-center justify-between text-xs font-semibold text-fog">
+            <span>Zoom</span>
+            <span className="font-mono text-gold">{zoom.toFixed(1)}x</span>
+          </div>
+          <input
+            type="range"
+            min={1}
+            max={3}
+            step={0.05}
+            value={zoom}
+            onChange={(e) => setZoom(Number(e.target.value))}
+            aria-label="Zoom photo"
+            className="w-full accent-[#d4af5a]"
+          />
+        </div>
+
+        <div className="mt-5 flex items-center gap-3">
+          <button
+            type="button"
+            onClick={() => {
+              setZoom(1.1);
+              setOffset({ x: 0, y: 0 });
+            }}
+            className="rounded-xl border border-edge px-3.5 py-2.5 text-xs font-semibold text-fog hover:border-gold hover:text-cream"
+          >
+            Reset
+          </button>
+          <button
+            type="button"
+            onClick={onCancel}
+            className="rounded-xl border border-edge px-4 py-2.5 text-xs font-semibold text-fog hover:text-cream"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            onClick={applyCrop}
+            disabled={!ready}
+            className="ml-auto inline-flex items-center gap-1.5 rounded-xl bg-tik px-5 py-2.5 text-xs font-bold text-white shadow-sm hover:opacity-95 disabled:opacity-50"
+          >
+            <CheckIcon className="h-4 w-4" /> Apply Crop
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+async function drawCardCanvas(
+  card: Card,
+  skin: CardSkin,
+  userPhoto: string | null
+): Promise<HTMLCanvasElement> {
   const W = 1000;
   const H = 625;
   const cv = document.createElement("canvas");
@@ -143,43 +424,68 @@ async function drawCardCanvas(card: Card, skin: CardSkin): Promise<HTMLCanvasEle
   roundRect(ctx, 16, 16, W - 32, H - 32, 32);
   ctx.stroke();
 
-  // Inner hairline border
   ctx.strokeStyle = hexAlpha(skin.accent, 0.24);
   ctx.lineWidth = 1.5;
   roundRect(ctx, 28, 28, W - 56, H - 56, 24);
   ctx.stroke();
 
-  // Header
+  // LEFT SIDE: Mahar Abubakar photo beside "FUNNY VLOG"
+  const [creatorImg, userImg] = await Promise.all([
+    loadImageElement("/images/abubakar-hero.jpg"),
+    userPhoto ? loadImageElement(userPhoto) : Promise.resolve(null),
+  ]);
+
+  if (creatorImg) {
+    drawCroppedRoundedImage(ctx, creatorImg, 64, 58, 118, 24, skin.accent, 4);
+  }
+
   ctx.fillStyle = skin.text;
-  ctx.font = '700 28px "Cormorant Garamond", Georgia, serif';
-  ctx.fillText("MAHAR SQUAD", 64, 92);
+  ctx.font = '700 34px "Cormorant Garamond", Georgia, serif';
+  ctx.fillText("FUNNY VLOG", 204, 96);
 
   ctx.fillStyle = skin.accent;
   ctx.font = '700 16px "Plus Jakarta Sans", sans-serif';
-  ctx.fillText("O F F I C I A L   M E M B E R   C A R D", 64, 124);
+  ctx.fillText(`MAHAR ABUBAKAR · ${HANDLE}`, 204, 126);
 
-  // Club badge
   ctx.fillStyle = hexAlpha(skin.accent, 0.14);
-  roundRect(ctx, 64, 148, 224, 42, 21);
+  roundRect(ctx, 204, 142, 212, 36, 18);
   ctx.fill();
   ctx.strokeStyle = hexAlpha(skin.accent, 0.55);
   ctx.lineWidth = 1.5;
-  roundRect(ctx, 64, 148, 224, 42, 21);
+  roundRect(ctx, 204, 142, 212, 36, 18);
   ctx.stroke();
   ctx.fillStyle = skin.accent;
-  ctx.font = '700 16px "Plus Jakarta Sans", sans-serif';
-  ctx.fillText("CREATOR FAN CLUB", 92, 175);
+  ctx.font = '700 14px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText("OFFICIAL FAN CARD", 232, 165);
+
+  // RIGHT SIDE: User uploaded cropped photo (or monogram placeholder)
+  if (userImg) {
+    drawCroppedRoundedImage(ctx, userImg, W - 224, 58, 160, 28, skin.accent, 4);
+  } else {
+    ctx.fillStyle = hexAlpha(skin.accent, 0.12);
+    roundRect(ctx, W - 224, 58, 160, 160, 28);
+    ctx.fill();
+    ctx.strokeStyle = hexAlpha(skin.accent, 0.45);
+    ctx.lineWidth = 2;
+    roundRect(ctx, W - 224, 58, 160, 160, 28);
+    ctx.stroke();
+    ctx.fillStyle = skin.accent;
+    ctx.font = '700 54px "Cormorant Garamond", Georgia, serif';
+    const initial = (card.name.trim()[0] || "M").toUpperCase();
+    const tw = ctx.measureText(initial).width;
+    ctx.fillText(initial, W - 144 - tw / 2, 155);
+  }
 
   // Member name
-  let size = 76;
+  let size = 74;
   const displayName = card.name.toUpperCase();
   ctx.font = `700 ${size}px "Cormorant Garamond", Georgia, serif`;
-  while (ctx.measureText(displayName).width > W - 320 && size > 32) {
+  while (ctx.measureText(displayName).width > W - 300 && size > 32) {
     size -= 4;
     ctx.font = `700 ${size}px "Cormorant Garamond", Georgia, serif`;
   }
   ctx.fillStyle = skin.text;
-  ctx.fillText(displayName, 64, 304);
+  ctx.fillText(displayName, 64, 306);
 
   // Location & vibe
   ctx.fillStyle = skin.muted;
@@ -214,28 +520,6 @@ async function drawCardCanvas(card: Card, skin: CardSkin): Promise<HTMLCanvasEle
     bx += w + 4;
   });
 
-  // Portrait avatar
-  await new Promise<void>((resolve) => {
-    const img = new Image();
-    img.onload = () => {
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(W - 150, 152, 76, 0, Math.PI * 2);
-      ctx.closePath();
-      ctx.clip();
-      ctx.drawImage(img, W - 226, 76, 152, 152);
-      ctx.restore();
-      ctx.strokeStyle = skin.accent;
-      ctx.lineWidth = 5;
-      ctx.beginPath();
-      ctx.arc(W - 150, 152, 80, 0, Math.PI * 2);
-      ctx.stroke();
-      resolve();
-    };
-    img.onerror = () => resolve();
-    img.src = "/images/abubakar-hero.jpg";
-  });
-
   return cv;
 }
 
@@ -248,9 +532,13 @@ export default function FanCard() {
     const idx = loadJSON<number>("ma-card-skin", 0);
     return idx >= 0 && idx < SKINS.length ? idx : 0;
   });
+  const [userPhoto, setUserPhoto] = useState<string | null>(() => loadJSON<string | null>("ma-fan-photo", null));
+  const [rawPhoto, setRawPhoto] = useState<string | null>(null);
+  const [cropSrc, setCropSrc] = useState<string | null>(null);
   const [card, setCard] = useState<Card | null>(saved);
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     if (card) saveJSON("ma-fan-card", card);
@@ -260,6 +548,10 @@ export default function FanCard() {
     saveJSON("ma-card-skin", skinIndex);
   }, [skinIndex]);
 
+  useEffect(() => {
+    saveJSON("ma-fan-photo", userPhoto);
+  }, [userPhoto]);
+
   const skin = SKINS[skinIndex];
   const valid = name.trim().length >= 2;
   const preview: Card = {
@@ -268,6 +560,27 @@ export default function FanCard() {
     vibe,
     code: card?.code ?? "MA-••••",
     since: card?.since ?? "Today",
+  };
+
+  const openFilePicker = () => {
+    fileInputRef.current?.click();
+  };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      toast("Sirf image file (JPG, PNG, WEBP) select karein.");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") {
+        setRawPhoto(reader.result);
+        setCropSrc(reader.result);
+      }
+    };
+    reader.readAsDataURL(file);
   };
 
   const handleGenerateAndDownload = async () => {
@@ -288,17 +601,17 @@ export default function FanCard() {
     setCard(generated);
     setBusy(true);
     try {
-      const cv = await drawCardCanvas(generated, skin);
+      const cv = await drawCardCanvas(generated, skin, userPhoto);
       await new Promise<void>((resolve) => {
         cv.toBlob((blob) => {
           if (blob) {
             const url = URL.createObjectURL(blob);
             const a = document.createElement("a");
             a.href = url;
-            a.download = `mahar-squad-card-${generated.code}.png`;
+            a.download = `funny-vlog-card-${generated.code}.png`;
             a.click();
             window.setTimeout(() => URL.revokeObjectURL(url), 4000);
-            toast("Card download ho gaya — story pe share karein!");
+            toast("Funny Vlog Card download ho gaya — story pe lagayein!");
           }
           resolve();
         }, "image/png");
@@ -312,7 +625,7 @@ export default function FanCard() {
 
   const copyCaption = async () => {
     const current = card ?? preview;
-    const text = `Main Mahar Squad ka official fan member hoon! Card ${current.code} · ${HANDLE} ko TikTok par follow karein: ${SOCIALS.tiktok}`;
+    const text = `Funny Vlog · Mahar Abubakar Fan Card ${current.code}! ${HANDLE} ko TikTok par follow karein: ${SOCIALS.tiktok}`;
     try {
       await navigator.clipboard.writeText(text);
       setCopied(true);
@@ -331,17 +644,16 @@ export default function FanCard() {
             data-reveal
             className="inline-flex items-center gap-2 rounded-full border border-gold/35 bg-gold/10 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.24em] text-gold"
           >
-            <CrownIcon className="h-3.5 w-3.5" /> Official Fan Card
+            <CrownIcon className="h-3.5 w-3.5" /> Funny Vlog · Fan Card
           </p>
           <h2
             data-reveal
             className="mt-4 font-display text-4xl font-bold tracking-tight text-cream sm:text-5xl"
           >
-            Create Your <span className="italic grad-text">Mahar Squad Card</span>
+            Create Your <span className="italic grad-text">Funny Vlog Card</span>
           </h2>
           <p data-reveal className="mt-3 text-base leading-relaxed text-fog">
-            Apna naam, shehar aur favourite vibe likh kar apna personalized{" "}
-            <strong className="font-semibold text-cream">Mahar Squad Card</strong> banayein aur PNG download karein.
+            Left side par <strong className="font-semibold text-cream">Mahar Abubakar</strong> ki photo aur right side par apni photo select aur crop karke apna <strong className="font-semibold text-cream">Funny Vlog Card</strong> download karein.
           </p>
         </div>
 
@@ -376,6 +688,54 @@ export default function FanCard() {
                   className="w-full rounded-xl border border-edge bg-ink/70 px-4 py-3 text-sm text-cream placeholder:text-fog/50 focus:border-gold focus:outline-none"
                 />
               </label>
+            </div>
+
+            {/* User Photo Select + Crop Controls */}
+            <div>
+              <span className="mb-2 block text-[11px] font-bold uppercase tracking-widest text-fog">
+                Aap ki Photo (Right Side · Crop Option)
+              </span>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                onClick={(e) => {
+                  e.currentTarget.value = "";
+                }}
+                onChange={handleFileChange}
+                className="hidden"
+              />
+              <div className="flex flex-wrap items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={openFilePicker}
+                  className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-gold/55 bg-gold/10 px-4 py-2 text-xs font-bold text-gold transition-colors hover:bg-gold/20"
+                >
+                  <CameraIcon className="h-4 w-4" />
+                  {userPhoto ? "Change Photo" : "Select Photo"}
+                </button>
+                {(rawPhoto || userPhoto) && (
+                  <button
+                    type="button"
+                    onClick={() => setCropSrc(rawPhoto || userPhoto)}
+                    className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-edge bg-ink/50 px-3.5 py-2 text-xs font-semibold text-cream transition-colors hover:border-gold/50 hover:text-gold"
+                  >
+                    <ScissorsIcon className="h-3.5 w-3.5" /> Crop Photo
+                  </button>
+                )}
+                {userPhoto && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setUserPhoto(null);
+                      setRawPhoto(null);
+                    }}
+                    className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-edge bg-ink/40 px-3.5 py-2 text-xs font-semibold text-fog transition-colors hover:border-tik/60 hover:text-tik"
+                  >
+                    <XIcon className="h-3.5 w-3.5" /> Remove
+                  </button>
+                )}
+              </div>
             </div>
 
             <div>
@@ -469,7 +829,7 @@ export default function FanCard() {
               }}
             >
               <div
-                className="relative aspect-[8/5] overflow-hidden rounded-[calc(1.85rem-2px)] p-5 sm:p-7"
+                className="relative aspect-[8/5] overflow-hidden rounded-[calc(1.85rem-2px)] p-4 sm:p-7"
                 style={{
                   background: `linear-gradient(135deg, ${skin.bg[0]} 0%, ${skin.bg[1]} 55%, ${skin.bg[2]} 100%)`,
                   color: skin.text,
@@ -485,44 +845,85 @@ export default function FanCard() {
                 />
 
                 <div className="relative flex h-full flex-col justify-between">
+                  {/* Top Row: Left = Mahar Abubakar Photo + FUNNY VLOG | Right = User Selectable Photo */}
                   <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <p
-                        className="font-display text-sm font-bold tracking-wide sm:text-base"
-                        style={{ color: skin.text }}
+                    <div className="flex min-w-0 items-center gap-2.5 sm:gap-3.5">
+                      <div
+                        className="relative h-12 w-12 shrink-0 overflow-hidden rounded-2xl border-2 sm:h-16 sm:w-16"
+                        style={{ borderColor: skin.accent }}
                       >
-                        MAHAR SQUAD
-                      </p>
-                      <p
-                        className="mt-0.5 text-[9px] font-bold uppercase tracking-[0.26em] sm:text-[10px]"
-                        style={{ color: skin.accent }}
-                      >
-                        Official Member Card
-                      </p>
-                      <span
-                        className="mt-2 inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[9px] font-bold uppercase tracking-widest sm:text-[10px]"
-                        style={{
-                          borderColor: skin.border,
-                          backgroundColor: hexAlpha(skin.accent, 0.14),
-                          color: skin.accent,
-                        }}
-                      >
-                        <CrownIcon className="h-3 w-3" /> Creator Fan Club
-                      </span>
+                        <picture>
+                          <source srcSet="/images/abubakar-hero.webp" type="image/webp" />
+                          <img
+                            src="/images/abubakar-hero.jpg"
+                            alt="Mahar Abubakar"
+                            loading="eager"
+                            decoding="async"
+                            className="h-full w-full object-cover"
+                          />
+                        </picture>
+                      </div>
+                      <div className="min-w-0">
+                        <p
+                          className="truncate font-display text-base font-bold tracking-wide sm:text-xl"
+                          style={{ color: skin.text }}
+                        >
+                          FUNNY VLOG
+                        </p>
+                        <p
+                          className="mt-0.5 truncate text-[9px] font-bold uppercase tracking-[0.18em] sm:text-[10px]"
+                          style={{ color: skin.accent }}
+                        >
+                          Mahar Abubakar · {HANDLE}
+                        </p>
+                        <span
+                          className="mt-1.5 inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[8.5px] font-bold uppercase tracking-widest sm:px-2.5 sm:text-[9.5px]"
+                          style={{
+                            borderColor: skin.border,
+                            backgroundColor: hexAlpha(skin.accent, 0.14),
+                            color: skin.accent,
+                          }}
+                        >
+                          <CrownIcon className="h-2.5 w-2.5" /> Fan Card
+                        </span>
+                      </div>
                     </div>
 
-                    <div
-                      className="relative h-12 w-12 shrink-0 overflow-hidden rounded-full border-2 sm:h-14 sm:w-14"
-                      style={{ borderColor: skin.accent }}
+                    {/* Right Side: User Photo Slot (click to select or crop) */}
+                    <button
+                      type="button"
+                      onClick={userPhoto ? () => setCropSrc(rawPhoto || userPhoto) : openFilePicker}
+                      aria-label={userPhoto ? "Adjust or crop your photo" : "Select your photo for card"}
+                      className="group relative flex h-14 w-14 shrink-0 flex-col items-center justify-center overflow-hidden rounded-2xl border-2 transition-transform hover:scale-105 sm:h-20 sm:w-20"
+                      style={{
+                        borderColor: skin.accent,
+                        borderStyle: userPhoto ? "solid" : "dashed",
+                        backgroundColor: hexAlpha(skin.accent, 0.1),
+                      }}
                     >
-                      <img
-                        src="/images/abubakar-hero.jpg"
-                        alt="Mahar Abubakar"
-                        className="h-full w-full object-cover"
-                      />
-                    </div>
+                      {userPhoto ? (
+                        <>
+                          <img
+                            src={userPhoto}
+                            alt={preview.name}
+                            className="h-full w-full object-cover"
+                          />
+                          <span className="absolute inset-0 grid place-items-center bg-black/45 opacity-0 transition-opacity group-hover:opacity-100">
+                            <ScissorsIcon className="h-4 w-4 text-white" />
+                          </span>
+                        </>
+                      ) : (
+                        <span style={{ color: skin.accent }} className="flex flex-col items-center">
+                          <CameraIcon className="h-4 w-4 sm:h-5 sm:w-5" />
+                          <span className="mt-0.5 text-[8px] font-bold uppercase tracking-wider sm:text-[9px]">
+                            Select
+                          </span>
+                        </span>
+                      )}
+                    </button>
                   </div>
 
+                  {/* Middle: User Name, City & Vibe */}
                   <div className="my-auto py-1">
                     <p
                       className="truncate font-display text-2xl font-bold leading-tight tracking-tight sm:text-3xl"
@@ -546,6 +947,7 @@ export default function FanCard() {
                     </div>
                   </div>
 
+                  {/* Bottom: Handle, Code, Barcode */}
                   <div
                     className="flex items-end justify-between gap-3 border-t pt-2.5"
                     style={{ borderColor: skin.border }}
@@ -583,6 +985,16 @@ export default function FanCard() {
           </div>
         </div>
       </div>
+
+      <ImageCropModal
+        src={cropSrc}
+        onCancel={() => setCropSrc(null)}
+        onApply={(cropped) => {
+          setUserPhoto(cropped);
+          setCropSrc(null);
+          toast("Photo crop ho kar card par lag gayi!");
+        }}
+      />
     </section>
   );
 }

@@ -106,12 +106,19 @@ export default function Hero() {
         <div data-reveal className="profile-float relative z-10 mx-auto w-full max-w-[320px] sm:max-w-[360px] lg:max-w-[390px]">
           <div className="profile-frame relative rounded-[2rem] border border-gold/35 bg-panel p-2.5 shadow-[0_24px_70px_rgba(0,0,0,0.28)]">
             <div className="relative aspect-[4/5] overflow-hidden rounded-[1.5rem] bg-coal">
-              <img
-                src="/images/abubakar-hero.jpg"
-                alt="Mahar Abubakar (@funnyvelog607) — Pakistani TikTok Star"
-                loading="eager"
-                className="h-full w-full object-cover object-center transition-transform duration-1000 ease-out hover:scale-[1.045]"
-              />
+              <picture>
+                <source srcSet="/images/abubakar-hero.webp" type="image/webp" />
+                <img
+                  src="/images/abubakar-hero.jpg"
+                  alt="Mahar Abubakar (@funnyvelog607) — Pakistani TikTok Star"
+                  loading="eager"
+                  fetchPriority="high"
+                  decoding="sync"
+                  width={440}
+                  height={550}
+                  className="h-full w-full object-cover object-center transition-transform duration-1000 ease-out hover:scale-[1.045]"
+                />
+              </picture>
               <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#09090d]/90 via-[#09090d]/45 to-transparent" />
 
               <div className="absolute inset-x-4 bottom-4 flex items-end justify-between gap-3">

@@ -73,12 +73,16 @@ export default function Nav() {
       <nav aria-label="Primary" className="mx-auto flex h-[74px] max-w-7xl items-center justify-between gap-2 px-4 sm:gap-4 sm:px-6 lg:px-8">
         <a href="#home" className="group flex min-w-0 items-center gap-2.5 sm:gap-3" onClick={() => setOpen(false)}>
           <span className="h-10 w-10 shrink-0 overflow-hidden rounded-full border-2 border-gold/60 bg-panel shadow-sm transition-transform duration-300 group-hover:scale-105">
-            <img
-              src="/images/abubakar-hero.jpg"
-              alt="Mahar Abubakar"
-              className="h-full w-full object-cover object-center"
-              loading="eager"
-            />
+            <picture>
+              <source srcSet="/images/abubakar-hero.webp" type="image/webp" />
+              <img
+                src="/images/abubakar-hero.jpg"
+                alt="Mahar Abubakar"
+                className="h-full w-full object-cover object-center"
+                loading="eager"
+                fetchPriority="high"
+              />
+            </picture>
           </span>
           <span className="min-w-0 leading-tight">
             <span className="block truncate font-display text-base font-bold tracking-wide text-cream sm:text-lg">
