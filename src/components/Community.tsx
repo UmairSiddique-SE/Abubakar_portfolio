@@ -220,6 +220,9 @@ export function Footer() {
                 >
                   Umair Siddique
                 </a>
+                <span className="mt-1 text-[10px] font-medium tracking-wide text-cream/80 sm:text-xs">
+                  Anyone can create a website
+                </span>
               </span>
             </div>
           </div>
